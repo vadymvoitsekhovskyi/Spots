@@ -21,8 +21,8 @@ body {
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    background: #FFF;
-    transition: background 0s ease-in-out;
+    background-color: #FFFFFF;
+    transition: background-color 0s ease-in-out;
     -webkit-text-size-adjust: 100%;
     -moz-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -53,18 +53,23 @@ body {
     width: 100px;
     height: 100px;
     border: 10px solid #333;
-    border-top: 10px solid #2192f3;
+    border-top: 10px solid #2192F3;
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 .loading-text {
-    color: #cbe5ff;
+    color: #CBE5FF;
     font-size: 36px;
 }
 

@@ -40,7 +40,6 @@ class RulesManager {
         3. Одна клітинка залишиться порожньою - це ваш робочий простір.</p>
       </div>
       
-      
       <div class="rule-section">
         <p class="chapter"><strong>Ігровий процес</strong></p>
         <p>
@@ -58,7 +57,6 @@ class RulesManager {
         - за умовчанням у вас є 5 хвилин на розв'зання (за бажанням таймер можна вимкнути у налаштуваннях);<br>
         - коли таймер закінчиться - ви програли.</p>
          </div>
-         
          
          <div class="rule-section">
           <p class="chapter"><strong>Гру завершено!</strong></p>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <title>Spots</title>
   <meta charset="UTF-8" />
@@ -20,97 +21,100 @@
   <link rel="stylesheet" href="src/appearence/about.css" />
   <link rel="icon" type="image/png" href="icon.png">
 </head>
+
 <body>
+  <!-- <video id="backgroundVideo" autoplay muted loop playsinline>
+    <source src="src/resources/index.mp4" type="video/mp4">
+  </video>
 
-<video id="backgroundVideo" autoplay muted loop playsinline>
-  <source src="src/resources/index.mp4" type="video/mp4">
-</video>
+  <video id="gameBackgroundVideo" autoplay muted loop playsinline>
+    <source src="src/resources/game.mp4" type="video/mp4">
+  </video> -->
 
-<video id="gameBackgroundVideo" autoplay muted loop playsinline>
-  <source src="src/resources/game.mp4" type="video/mp4">
-</video>
+  <div id="backgroundVideo" aria-hidden="true"></div>
+  <div id="gameBackgroundVideo" aria-hidden="true"></div>
 
-<audio id="backgroundMusic" loop preload="auto">
-  <source src="src/resources/start.mp3" type="audio/mpeg">
-</audio>
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="src/resources/start.mp3" type="audio/mpeg">
+  </audio>
 
-<audio id="gameMusic" loop preload="auto">
-  <source src="src/resources/game.mp3" type="audio/mpeg">
-</audio>
+  <audio id="gameMusic" loop preload="auto">
+    <source src="src/resources/game.mp3" type="audio/mpeg">
+  </audio>
 
-<div class="fade-overlay" id="fadeOverlay"></div>
+  <div class="fade-overlay" id="fadeOverlay"></div>
 
-<div class="loading-screen" id="loadingScreen">
-  <div class="loading-content">
-    <div class="loading-spinner"></div>
-    <div class="loading-text">Завантаження...</div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
-    <h3>Повернутися до головного меню?</h3>
-    <div class="modal-buttons">
-      <button class="modal-button cancel" id="cancelButton">Скасувати</button>
-      <button class="modal-button confirm" id="confirmButton">Так, вийти</button>
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Завантаження...</div>
     </div>
   </div>
-</div>
 
-<div class="splash-screen" id="splashScreen">
-  <img src="src/resources/logotype.png" alt="..." class="splash-logo">
-  <div class="splash-text">
-    <span class="main-text">SPOTS</span>
-    <span class="outline-text">GAMING</span>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3>Повернутися до головного меню?</h3>
+      <div class="modal-buttons">
+        <button class="modal-button cancel" id="cancelButton">Скасувати</button>
+        <button class="modal-button confirm" id="confirmButton">Так, вийти</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<div class="main-menu" id="mainMenu">
-  <button class="game-button" id="newGameButton">
-    НОВА ГРА
-  </button>
-</div>
-
-<button class="settings-button" id="settingsButton">
-  <img src="src/resources/settings.png" alt="...">
-</button>
-
-<div class="game-panel" id="gamePanel">
-  <button class="back-button" id="backButton">
-    <img src="https://cdn-icons-png.flaticon.com/128/889/889590.png" alt="...">
-  </button>
-  <button class="shuffle-button" id="shuffleButton">
-    <img src="https://cdn-icons-png.flaticon.com/128/4013/4013664.png" alt="...">
-  </button>
-  <div class="panel-grid" id="panelGrid"></div>
-</div>
-
-<button class="game-settings-button" id="gameSettingsButton">
-  <img src="src/resources/settings.png" alt="...">
-</button>
-
-<div class="settings-modal" id="settingsModal">
-  <div class="settings-container">
-    <div class="settings-sidebar"></div>
-    <div class="settings-content"></div>
-    <button class="settings-close" id="settingsClose"></button>
+  <div class="splash-screen" id="splashScreen">
+    <img src="src/resources/logotype.png" alt="..." class="splash-logo">
+    <div class="splash-text">
+      <span class="main-text">SPOTS</span>
+    </div>
   </div>
-</div>
 
-<script src="src/scripts/sounds/audioManager.js"></script>
-<script src="src/scripts/splash.js"></script>
-<script src="src/scripts/panel.js"></script>
-<script src="src/scripts/index.js"></script>
-<script src="src/scripts/mechanics.js"></script>
-<script src="src/scripts/victory.js"></script>
-<script src="src/scripts/timer.js"></script>
-<script src="src/scripts/pause.js"></script>
-<script src="src/scripts/items.js"></script>
-<script src="src/scripts/scaling.js"></script>
-<script src="src/scripts/settings.js"></script>
-<script src="src/scripts/sounds/sounds.js"></script>
-<script src="src/scripts/gameplay/gameplay.js"></script>
-<script src="src/scripts/rules.js"></script>
-<script src="src/scripts/about.js"></script>
+  <div class="main-menu" id="mainMenu">
+    <button class="game-button" id="newGameButton">
+      НОВА ГРА
+    </button>
+  </div>
+
+  <button class="settings-button" id="settingsButton">
+    <img src="src/resources/settings.png" alt="...">
+  </button>
+
+  <div class="game-panel" id="gamePanel">
+    <button class="back-button" id="backButton">
+      <img src="https://cdn-icons-png.flaticon.com/128/889/889590.png" alt="...">
+    </button>
+    <button class="shuffle-button" id="shuffleButton">
+      <img src="https://cdn-icons-png.flaticon.com/128/4013/4013664.png" alt="...">
+    </button>
+    <div class="panel-grid" id="panelGrid"></div>
+  </div>
+
+  <button class="game-settings-button" id="gameSettingsButton">
+    <img src="src/resources/settings.png" alt="...">
+  </button>
+
+  <div class="settings-modal" id="settingsModal">
+    <div class="settings-container">
+      <div class="settings-sidebar"></div>
+      <div class="settings-content"></div>
+      <button class="settings-close" id="settingsClose"></button>
+    </div>
+  </div>
+
+  <script src="src/scripts/sounds/audioManager.js"></script>
+  <script src="src/scripts/splash.js"></script>
+  <script src="src/scripts/panel.js"></script>
+  <script src="src/scripts/index.js"></script>
+  <script src="src/scripts/mechanics.js"></script>
+  <script src="src/scripts/victory.js"></script>
+  <script src="src/scripts/timer.js"></script>
+  <script src="src/scripts/pause.js"></script>
+  <script src="src/scripts/items.js"></script>
+  <script src="src/scripts/scaling.js"></script>
+  <script src="src/scripts/settings.js"></script>
+  <script src="src/scripts/sounds/sounds.js"></script>
+  <script src="src/scripts/gameplay/gameplay.js"></script>
+  <script src="src/scripts/rules.js"></script>
+  <script src="src/scripts/about.js"></script>
 </body>
+
 </html>

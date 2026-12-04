@@ -48,7 +48,6 @@ class GamePanel {
       numbers.push(i);
     }
 
-    // Перемішування масиву
     for (let i = numbers.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
@@ -208,18 +207,15 @@ class GamePanel {
 
     const panelGrid = document.getElementById('panelGrid');
     panelGrid.innerHTML = '';
-
-    // Оновити CSS Grid для нового розміру
     panelGrid.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
     panelGrid.style.gridTemplateRows = `repeat(${this.gridSize}, 1fr)`;
 
-    // Визначити розмір шрифту в залежності від розміру сітки
     let fontSize;
     if (this.gridSize === 3) {
       fontSize = window.innerWidth <= 768 ? '48px' : '100px';
     } else if (this.gridSize === 4) {
       fontSize = window.innerWidth <= 768 ? '36px' : '80px';
-    } else { // 5
+    } else {
       fontSize = window.innerWidth <= 768 ? '24px' : '64px';
     }
 
@@ -275,7 +271,7 @@ class GamePanel {
         this.gameBackgroundVideo.classList.add('show');
         this.backgroundMusic.pause();
         this.gameMusic.currentTime = 0;
-        this.gameMusic.play().catch(() => {});
+        this.gameMusic.play().catch(() => { });
 
         mainMenu.style.opacity = '0';
         mainMenu.style.transform = 'scale(0.8)';
@@ -332,7 +328,7 @@ class GamePanel {
         }
 
         this.backgroundMusic.currentTime = 0;
-        this.backgroundMusic.play().catch(() => {});
+        this.backgroundMusic.play().catch(() => { });
 
         backButton.style.transition = 'opacity 0.5s ease-in-out, transform 0.5s ease-in-out';
         backButton.style.opacity = '0';
@@ -386,7 +382,6 @@ class GamePanel {
       }, 1000);
     }, 2000);
   }
-
 
   bindEvents() {
     document.addEventListener('DOMContentLoaded', () => {

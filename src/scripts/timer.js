@@ -155,7 +155,7 @@ class GameTimer {
 
     if (this.timeLeft < 30 && this.warningPlayed && this.isWarningPlaying && this.warningSound.paused) {
       this.updateVolumeFromSoundManager();
-      this.warningSound.play().catch(() => {});
+      this.warningSound.play().catch(() => { });
     }
 
     if (this.timerText.classList.contains('warning')) {
@@ -213,7 +213,7 @@ class GameTimer {
     this.warningStartTime = Date.now();
     this.updateVolumeFromSoundManager();
     this.warningSound.currentTime = 0;
-    this.warningSound.play().catch(() => {});
+    this.warningSound.play().catch(() => { });
     this.timerContainer.classList.add('warning');
     this.timerText.classList.add('warning');
   }
@@ -247,7 +247,7 @@ class GameTimer {
       shuffleButton.style.opacity = '0.5';
       shuffleButton.style.pointerEvents = 'none';
     }
-    // Додано: блокування кнопки налаштувань
+
     if (gameSettingsButton) {
       gameSettingsButton.disabled = true;
       gameSettingsButton.style.opacity = '0.5';
@@ -269,7 +269,7 @@ class GameTimer {
 
     this.updateVolumeFromSoundManager();
     this.defeatSound.currentTime = 0;
-    this.defeatSound.play().catch(() => {});
+    this.defeatSound.play().catch(() => { });
     this.defeatOverlay.classList.add('show');
     setTimeout(() => {
       this.defeatImages.classList.add('show');

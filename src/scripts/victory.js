@@ -73,7 +73,7 @@ class VictoryHandler {
       shuffleButton.style.opacity = '0.5';
       shuffleButton.style.pointerEvents = 'none';
     }
-    // Додано: блокування кнопки налаштувань
+
     if (gameSettingsButton) {
       gameSettingsButton.disabled = true;
       gameSettingsButton.style.opacity = '0.5';

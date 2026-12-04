@@ -46,7 +46,6 @@ class AboutManager {
           <p>Гра має важливе математичне значення. Доведено, що з усіх можливих комбінацій тільки половина є розв'язними. Це пов'язано з поняттям парності перестановок. П'ятнашки стали об'єктом серйозних математичних досліджень у теорії груп та комбінаториці.</p>
         </div>
         
-        
         <div class="about-section">
           <h4>Spots - сучасна версія</h4>
           <p>Тут представлено класичний типовий екземпляр 2D гри п'ятнашки в жанрі головоломка у новорічній зимовій тематиці. Задача стоїть у тому, щоб за визначений час відновити порядок чисел на панелі. Дана гра буде цікава та підійде для користувачів будь-якого віку.</p>
@@ -149,8 +148,6 @@ class AboutManager {
           <p>Всі ваші налаштування (гучність, складність, режим таймера) автоматично зберігаються в браузері та завантажуються при наступному запуску гри.</p>
         </div>
 
-        
-
         <div class="about-section">
           <h4>Сумісність та вимоги</h4>
           <ul>
@@ -163,7 +160,7 @@ class AboutManager {
 
         <div class="about-section about-footer">
           <p>© 2025-2026 SPOTS GAMING</p>
-          <p>powered by <strong>voitsekh</strong></p>
+          <p>designed by <strong>voitsekh</strong></p>
         </div>
       </div>
     `;
@@ -240,9 +237,11 @@ class AboutManager {
     if (this.aboutContent) {
       this.aboutContent.classList.remove('active');
     }
+
     if (this.aboutTab) {
       this.aboutTab.classList.remove('active');
     }
+
     this.isPanelOpen = false;
   }
 

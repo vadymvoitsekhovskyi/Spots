@@ -22,22 +22,25 @@
 .timer-text {
     font-size: 32px;
     font-weight: bold;
-    color: #00458a;
+    color: #2192F3;
     transition: all 0.3s ease;
     text-align: center;
     margin: auto;
 }
 
 .timer-text.warning {
-    color: #ff0000;
+    color: #FF0000;
     animation: pulse 1s ease-in-out infinite;
 }
 
 @keyframes pulse {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: scale(1);
         opacity: 1;
     }
+
     50% {
         transform: scale(1.1);
         opacity: 0.8;
@@ -51,6 +54,5 @@
 
     .timer-text {
         font-size: 28px;
-        color: #2192f3;
     }
 }

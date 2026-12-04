@@ -49,9 +49,9 @@
 .custom-checkbox {
     width: 30px;
     height: 30px;
-    border: 3px solid #cbe5ff;
+    border: 3px solid #CBE5FF;
     border-radius: 5px;
-    background: linear-gradient(135deg, #2192f3, #78c5fd, #cbe5ff);
+    background: linear-gradient(135deg, #2192F3, #78C5FD, #CBE5FF);
     cursor: pointer;
     transition: all 0.3s ease;
     display: flex;
@@ -61,14 +61,14 @@
 }
 
 .custom-checkbox.checked {
-    background: linear-gradient(135deg, #cbe5ff, #333333);
+    background: linear-gradient(135deg, #CBE5FF, #333333);
 }
 
 .custom-checkbox.checked::after {
     content: '';
     width: 8px;
     height: 18px;
-    border: solid #cbe5ff;
+    border: solid #CBE5FF;
     border-width: 0 4px 4px 0;
     transform: rotate(40deg);
 }
@@ -131,8 +131,8 @@
 }
 
 .grid-size-button.active {
-    background: linear-gradient(135deg, #2192f3, #78c5fd, #cbe5ff);
-    border-color: #cbe5ff;
+    background: linear-gradient(135deg, #2192F3, #78C5FD, #CBE5FF);
+    border-color: #CBE5FF;
 }
 
 .grid-size-button.active::before {
@@ -152,7 +152,7 @@
 
 .grid-description {
     font-size: 18px;
-    color: #CCCCCC  ;
+    color: #CCCCCC;
     position: relative;
     z-index: 1;
 }
@@ -181,32 +181,23 @@
         justify-content: center;
     }
 
-    .gameplay-content h3 {
+    .gameplay-content h3,
+    .grid-label {
         font-size: 24px;
     }
 
-    .checkbox-label {
+    .checkbox-label,
+    .option-label {
         font-size: 18px;
     }
 
-    .checkbox-description {
+    .checkbox-description,
+    .grid-description {
         font-size: 14px;
     }
 
     .grid-size-selector {
         gap: 10px;
         margin-top: 20px;
-    }
-
-    .grid-label {
-        font-size: 24px;
-    }
-
-    .grid-description {
-        font-size: 14px;
-    }
-
-    .option-label {
-        font-size: 18px;
     }
 }

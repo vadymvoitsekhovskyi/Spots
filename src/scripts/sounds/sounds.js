@@ -347,7 +347,6 @@ class SoundManager {
 
     const muteText = this.muteButton.querySelector('.mute-text');
 
-
     if (this.isMuted || this.volume === 0) {
       this.muteButton.classList.add('muted');
       muteText.textContent = 'ВИМКНЕНО';
@@ -358,7 +357,6 @@ class SoundManager {
 
     if (this.sfxMuteButton) {
       const sfxMuteText = this.sfxMuteButton.querySelector('.mute-text');
-
 
       if (this.isSfxMuted || this.sfxVolume === 0) {
         this.sfxMuteButton.classList.add('muted');

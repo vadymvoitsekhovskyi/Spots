@@ -4,7 +4,6 @@ class VisibilityManager {
   }
 
   init() {
-    // Обробка зміни видимості вкладки
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.pauseAllMedia();
@@ -13,7 +12,6 @@ class VisibilityManager {
       }
     });
 
-    // Обробка для iOS Safari
     window.addEventListener('blur', () => {
       this.pauseAllMedia();
     });
@@ -22,14 +20,12 @@ class VisibilityManager {
       this.resumeAllMedia();
     });
 
-    // Обробка для мобільних пристроїв
     window.addEventListener('pagehide', () => {
       this.pauseAllMedia();
     });
   }
 
   pauseAllMedia() {
-    // Зупиняємо фонову музику
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
 
@@ -45,7 +41,6 @@ class VisibilityManager {
   }
 
   resumeAllMedia() {
-    // Відновлюємо музику тільки якщо вона грала до паузи
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
 
@@ -63,7 +58,6 @@ class VisibilityManager {
   }
 }
 
-// Ініціалізація
 document.addEventListener('DOMContentLoaded', () => {
   window.visibilityManager = new VisibilityManager();
 });

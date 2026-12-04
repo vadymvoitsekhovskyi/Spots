@@ -20,7 +20,7 @@ class GameplayManager {
   init() {
     this.createGameplayPanel();
     this.createConfirmModal();
-    this.bindModalEvents(); // Окремо прив'язуємо події модалки
+    this.bindModalEvents();
     this.bindEvents();
     this.bindSettingsCloseEvent();
     this.updateUI();
@@ -48,15 +48,11 @@ class GameplayManager {
 
   bindModalEvents() {
     if (this.confirmButton && this.cancelButton) {
-      // Видаляємо старі слухачі, якщо є
       this.confirmButton.replaceWith(this.confirmButton.cloneNode(true));
       this.cancelButton.replaceWith(this.cancelButton.cloneNode(true));
-
-      // Оновлюємо посилання після клонування
       this.confirmButton = document.getElementById('gameplayConfirmButton');
       this.cancelButton = document.getElementById('gameplayCancelButton');
 
-      // Додаємо нові слухачі
       this.confirmButton.addEventListener('click', () => {
         this.confirmChanges();
       });

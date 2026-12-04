@@ -42,7 +42,8 @@
     left: 10px;
 }
 
-.settings-logo, .settings-close {
+.settings-logo,
+.settings-close {
     top: 10px;
     width: 35px;
     height: 35px;
@@ -50,7 +51,8 @@
     position: absolute;
 }
 
-.settings-sidebar, .settings-content {
+.settings-sidebar,
+.settings-content {
     width: 300px;
     height: 100%;
     padding-top: 70px;

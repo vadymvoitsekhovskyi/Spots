@@ -113,7 +113,7 @@ class GamePause {
     this.isPaused = true;
     this.updateVolumeFromSoundManager();
     this.pauseSound.currentTime = 0;
-    this.pauseSound.play().catch(() => {});
+    this.pauseSound.play().catch(() => { });
 
     const img = this.pauseButton.querySelector('img');
     if (img) {
@@ -164,7 +164,7 @@ class GamePause {
     this.isPaused = false;
     this.updateVolumeFromSoundManager();
     this.pauseSound.currentTime = 0;
-    this.pauseSound.play().catch(() => {});
+    this.pauseSound.play().catch(() => { });
 
     const img = this.pauseButton.querySelector('img');
     if (img) {
@@ -174,7 +174,7 @@ class GamePause {
 
     const gameMusic = document.getElementById('gameMusic');
     if (gameMusic) {
-      gameMusic.play().catch(() => {});
+      gameMusic.play().catch(() => { });
     }
 
     if (window.gameTimer) {

@@ -151,9 +151,7 @@ class GameMechanics {
     if (!this.currentDragCell || this.isDragging) return;
 
     this.isDragging = true;
-
     this.createFloatingCell(this.currentDragCell);
-
     this.currentDragCell.classList.add('drag-shadow');
 
     document.body.classList.add('dragging-active');
@@ -161,7 +159,6 @@ class GameMechanics {
 
   createFloatingCell(originalCell) {
     this.removeFloatingCell();
-
     this.floatingCell = originalCell.cloneNode(true);
     this.floatingCell.classList.add('floating');
     this.floatingCell.classList.remove('drag-shadow');
@@ -170,13 +167,12 @@ class GameMechanics {
     const isMobile = window.innerWidth <= 768;
     const gridSize = window.gamePanel ? window.gamePanel.getGridSize() : 4;
 
-    // Адаптивна товщина рамки в залежності від розміру сітки
     let borderWidth;
     if (gridSize === 3) {
       borderWidth = isMobile ? '6px' : '12px';
     } else if (gridSize === 4) {
       borderWidth = isMobile ? '5px' : '10px';
-    } else { // 5
+    } else {
       borderWidth = isMobile ? '4px' : '8px';
     }
 
@@ -191,7 +187,6 @@ class GameMechanics {
     transition: none;
     transform-origin: center;
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
-    
     background: linear-gradient(135deg, #2192f3, #2192f3, #78c5fd, #cbe5ff) !important;
     border: ${borderWidth} solid #333 !important;
     color: #333 !important;
@@ -344,7 +339,7 @@ class GameMechanics {
 
     if (this.transitionSound.volume > 0) {
       this.transitionSound.currentTime = 0;
-      this.transitionSound.play().catch(() => {});
+      this.transitionSound.play().catch(() => { });
     }
 
     this.updateDOM(fromRow, fromCol, toRow, toCol, value);

@@ -9,7 +9,7 @@
     opacity: 0;
     animation: fadeIn 2s ease-in-out forwards;
     min-height: 100vh;
-    background-color: #FFF;
+    background-color: #FFFFFF;
     line-height: 1;
 }
 
@@ -19,13 +19,13 @@
 }
 
 .main-text {
-    font-size: 160px;
+    font-size: 140px;
 }
 
 .outline-text {
     color: transparent;
-    -webkit-text-stroke: 1px #000;
-    text-stroke: 1px #000;
+    -webkit-text-stroke: 1px #000000;
+    text-stroke: 1px #000000;
     font-size: 60px;
     font-weight: normal;
     letter-spacing: 0;
@@ -47,18 +47,22 @@
         transform: translateY(0) rotateZ(0deg) scale(1);
         opacity: 0;
     }
+
     50% {
         transform: translateY(-70px) rotateZ(180deg) scale(1.1);
         opacity: 1;
     }
+
     75% {
         transform: translateY(10px) rotateZ(360deg) scale(1.05);
         opacity: 1;
     }
+
     90% {
         transform: translateY(-5px) rotateZ(360deg) scale(1.02);
         opacity: 1;
     }
+
     100% {
         transform: translateY(0) rotateZ(360deg) scale(1);
         opacity: 1;
@@ -70,6 +74,7 @@
         opacity: 0;
         transform: translateY(50px);
     }
+
     100% {
         opacity: 1;
         transform: translateY(0);
@@ -80,6 +85,7 @@
     0% {
         opacity: 1;
     }
+
     100% {
         opacity: 0;
     }
