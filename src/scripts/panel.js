@@ -154,7 +154,7 @@ class GamePanel {
     }
 
     if (window.gamePause) {
-      window.gamePause.enablePauseButton();
+      window.gamePause.resetPauseState(); // <--- ЗАМІНИТИ enablePauseButton() НА ЦЕЙ РЯДОК
     }
 
     const gameSettingsButton = document.getElementById('gameSettingsButton');
@@ -170,9 +170,36 @@ class GamePanel {
     this.renderPanel();
   }
 
+  hideTiles() {
+    const panelGrid = document.getElementById('panelGrid');
+    if (panelGrid) {
+      panelGrid.classList.add('tiles-hidden');
+    }
+  }
+
+  showTiles() {
+    const panelGrid = document.getElementById('panelGrid');
+    if (panelGrid) {
+      panelGrid.classList.remove('tiles-hidden');
+    }
+  }
+
   showConfirmModal() {
-    if (window.gameTimer && window.gameTimer.isGameRunning()) {
-      window.gameTimer.pauseTimer();
+    if (this.modalOverlay.style.display === 'flex') return;
+
+    const wasAlreadyPaused = window.gamePause && window.gamePause.getIsPaused();
+
+    if (!wasAlreadyPaused) {
+      if (window.gameTimer && window.gameTimer.isGameRunning()) {
+        window.gameTimer.pauseTimer();
+      }
+      if (window.gameMechanics) {
+        window.gameMechanics.setVictoryState(true);
+      }
+      if (this.isInitializing) {
+        this.pauseInitialization();
+      }
+      this.hideTiles();
     }
 
     this.modalOverlay.style.display = 'flex';
@@ -182,17 +209,28 @@ class GamePanel {
 
     const confirmHandler = () => {
       this.modalOverlay.style.display = 'none';
+      // <--- ЗВІДСИ ПРИБРАТИ resetPauseState() ТА this.showTiles()
       this.hidePanel();
       confirmButton.removeEventListener('click', confirmHandler);
       cancelButton.removeEventListener('click', cancelHandler);
     };
 
     const cancelHandler = () => {
-      if (window.gameTimer && window.gameTimer.isTimerPaused()) {
-        window.gameTimer.resumeTimer();
+      this.modalOverlay.style.display = 'none';
+
+      if (!wasAlreadyPaused) {
+        if (window.gameTimer && window.gameTimer.isTimerPaused()) {
+          window.gameTimer.resumeTimer();
+        }
+        if (window.gameMechanics) {
+          window.gameMechanics.setVictoryState(false);
+        }
+        if (this.isInitializing) {
+          this.resumeInitialization();
+        }
+        this.showTiles();
       }
 
-      this.modalOverlay.style.display = 'none';
       confirmButton.removeEventListener('click', confirmHandler);
       cancelButton.removeEventListener('click', cancelHandler);
     };
@@ -202,6 +240,7 @@ class GamePanel {
   }
 
   renderPanel() {
+    this.showTiles();
     this.clearAnimationTimeouts();
     this.isInitializing = true;
 
@@ -365,6 +404,7 @@ class GamePanel {
 
           gamePanel.classList.remove('show');
           gamePanel.style.display = 'none';
+          this.showTiles();
           gamePanel.style.transform = '';
           gamePanel.style.opacity = '';
           this.loadingScreen.style.display = 'none';

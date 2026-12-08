@@ -138,11 +138,12 @@ class GamePause {
       window.gameMechanics.setVictoryState(true);
     }
 
-    if (window.gamePanel && window.gamePanel.isInitializing) {
-      window.gamePanel.pauseInitialization();
+    if (window.gamePanel) {
+      if (window.gamePanel.isInitializing) {
+        window.gamePanel.pauseInitialization();
+      }
+      window.gamePanel.hideTiles();
     }
-
-    this.pauseOverlay.classList.add('show');
 
     const shuffleButton = document.getElementById('shuffleButton');
     if (shuffleButton) {
@@ -153,7 +154,6 @@ class GamePause {
 
     const timerContainer = document.getElementById('timerContainer');
     if (timerContainer) {
-      timerContainer.style.filter = 'blur(3px)';
       timerContainer.style.opacity = '0.7';
     }
   }
@@ -185,11 +185,12 @@ class GamePause {
       window.gameMechanics.setVictoryState(false);
     }
 
-    if (window.gamePanel && window.gamePanel.isInitializing) {
-      window.gamePanel.resumeInitialization();
+    if (window.gamePanel) {
+      window.gamePanel.showTiles();
+      if (window.gamePanel.isInitializing) {
+        window.gamePanel.resumeInitialization();
+      }
     }
-
-    this.pauseOverlay.classList.remove('show');
 
     const shuffleButton = document.getElementById('shuffleButton');
     if (shuffleButton) {
@@ -228,6 +229,10 @@ class GamePause {
       }
 
       this.pauseOverlay.classList.remove('show');
+
+      if (window.gamePanel) {
+        window.gamePanel.showTiles();
+      }
 
       const shuffleButton = document.getElementById('shuffleButton');
       if (shuffleButton) {

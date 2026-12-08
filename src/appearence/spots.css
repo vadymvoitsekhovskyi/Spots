@@ -169,3 +169,11 @@
 .panel-cell.movable {
     animation: highlight 2s ease-in-out infinite;
 }
+
+.panel-grid.tiles-hidden .panel-cell {
+    opacity: 0 !important;
+    transform: scale(0.8) !important;
+    pointer-events: none !important;
+    animation: none !important;
+    transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
