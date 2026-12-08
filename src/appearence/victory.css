@@ -51,3 +51,23 @@
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
     will-change: transform, opacity;
 }
+
+@keyframes snowmanHorizontalFlip {
+    0% {
+        transform: scaleX(1);
+    }
+
+    50% {
+        transform: scaleX(-1);
+    }
+}
+
+#victoryImages .first-image {
+    transform-origin: center center;
+    will-change: transform;
+}
+
+#victoryImages.show .first-image,
+#victoryImages.hide .first-image {
+    animation: snowmanHorizontalFlip 0.8s steps(1, end) infinite;
+}
