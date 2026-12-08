@@ -23,16 +23,14 @@
 </head>
 
 <body>
-  <!-- <video id="backgroundVideo" autoplay muted loop playsinline>
-    <source src="src/resources/index.mp4" type="video/mp4">
+  <video id="backgroundVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true">
+    <source src="src/resources/main.mp4" type="video/mp4">
   </video>
 
-  <video id="gameBackgroundVideo" autoplay muted loop playsinline>
+  <video id="gameBackgroundVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture
+    aria-hidden="true">
     <source src="src/resources/game.mp4" type="video/mp4">
-  </video> -->
-
-  <div id="backgroundVideo" aria-hidden="true"></div>
-  <div id="gameBackgroundVideo" aria-hidden="true"></div>
+  </video>
 
   <audio id="backgroundMusic" loop preload="auto">
     <source src="src/resources/start.mp3" type="audio/mpeg">

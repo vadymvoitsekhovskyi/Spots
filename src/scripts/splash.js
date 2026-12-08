@@ -10,8 +10,10 @@ setTimeout(() => {
   setTimeout(() => {
     splashScreen.style.display = 'none';
     backgroundVideo.classList.add('show');
+    backgroundVideo.muted = true;
+    backgroundVideo.play().catch(() => { });
     mainMenu.style.display = 'flex';
     settingsButton.style.display = 'block';
-    backgroundMusic.play();
+    backgroundMusic.play().catch(() => { });
   }, 1000);
 }, 5000);

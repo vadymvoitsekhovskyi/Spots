@@ -33,13 +33,13 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    object-position: center center;
     z-index: -1;
-    background-image: url('../resources/main.jpg');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
+    pointer-events: none;
+    background-color: #FFFFFF;
     opacity: 0;
     transition: opacity 1s ease-in-out;
 }
@@ -78,11 +78,6 @@
         width: 250px;
         height: 60px;
         font-size: 28px;
-    }
-
-    #backgroundVideo {
-        background-image: url('../resources/main_phone.jpg');
-        background-position: center center;
     }
 
     .game-button:hover,
