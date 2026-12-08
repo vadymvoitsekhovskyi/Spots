@@ -169,22 +169,14 @@
     pointer-events: none;
 }
 
-@media screen and (max-height: 500px) {
+@media screen and (max-width: 768px) {
     .splash-screen {
         gap: 10px;
         padding: 12px 16px;
     }
 
-    .splash-logo {
-        max-height: 25dvh;
-    }
-
-    .main-text {
-        font-size: clamp(38px, 14dvh, 84px);
-    }
-
     .splash-hint {
         margin-top: 4px;
-        font-size: clamp(14px, 3.8dvh, 20px);
+        font-size: 18px;
     }
 }
