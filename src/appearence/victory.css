@@ -71,3 +71,9 @@
 #victoryImages.hide .first-image {
     animation: snowmanHorizontalFlip 0.8s steps(1, end) infinite;
 }
+
+.falling-item.mobile-item {
+    filter: none;
+    transition: none;
+    backface-visibility: hidden;
+}
