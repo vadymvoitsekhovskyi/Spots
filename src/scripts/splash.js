@@ -12,14 +12,30 @@
     if (mainMenu) mainMenu.style.display = 'none';
     if (settingsButton) settingsButton.style.display = 'none';
 
+    function isMobileDevice() {
+      const hasMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
+      const hasCoarsePointerOnly =
+        window.matchMedia &&
+        window.matchMedia('(pointer: coarse)').matches &&
+        !window.matchMedia('(pointer: fine)').matches;
+
+      return hasMobileUA || hasCoarsePointerOnly;
+    }
+
+    const hintText = isMobileDevice()
+      ? 'Натисніть на екран, щоб продовжити'
+      : 'Натисніть на будь-яку клавішу, щоб продовжити';
+
     let splashHint = document.getElementById('splashHint');
     if (!splashHint) {
       splashHint = document.createElement('p');
       splashHint.className = 'splash-hint';
       splashHint.id = 'splashHint';
-      splashHint.textContent = 'Натисніть будь-яку клавішу <br> або клікніть по екрану';
       splashScreen.appendChild(splashHint);
     }
+    splashHint.textContent = hintText;
 
     let isReady = false;
     let isTransitioning = false;

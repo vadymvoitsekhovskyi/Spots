@@ -896,40 +896,6 @@ class HintsManager {
                 };
             }
         }
-
-        this.injectAboutSection();
-    }
-
-    injectAboutSection() {
-        const aboutText = document.querySelector('.about-content .about-text');
-        if (!aboutText || aboutText.querySelector('.hints-about-section')) return;
-
-        const sections = aboutText.querySelectorAll('.about-section');
-        sections.forEach((sec) => {
-            const h4 = sec.querySelector('h4');
-            if (h4 && h4.textContent.trim() === 'Елементи інтерфейсу') {
-                const ul = sec.querySelector('ul');
-                if (ul) {
-                    const li = document.createElement('li');
-                    li.innerHTML =
-                        '<strong>ПІДКАЗКИ</strong> - налаштування покрокового огляду інтерфейсу та розумних підказок ходу фішок.';
-                    ul.appendChild(li);
-                }
-
-                const hintsSection = document.createElement('div');
-                hintsSection.className = 'about-section hints-about-section';
-                hintsSection.innerHTML = `
-          <h4>Інтерактивні підказки</h4>
-          <p>У грі реалізована система розумних підказок у фірмовому зимовому стилі, яка допомагає як новачкам швидше освоїти керування, так і досвідченим гравцям вийти зі складної ситуації на полі:</p>
-          <ul>
-            <li><strong>Покроковий гід по інтерфейсу:</strong> плавно підсвічує елементи керування по черзі на тлі темного дзеркала. Між кроками можна вільно перемикатися кнопками «Назад» і «Далі» або закрити огляд у будь-який момент.</li>
-            <li><strong>Розумні підказки фішок:</strong> якщо під час гри ви довго розмірковуєте над наступним кроком, система автоматично обчислює гарантовано правильний шлях до перемоги, підсвічує потрібну фішку, порожню клітинку та напрямок руху. Щойно ви ворухнете мишкою або затиснете фішку — підказка миттєво зникає.</li>
-            <li><strong>Незалежне керування:</strong> кожен тип підказок можна окремо увімкнути або вимкнути у розділі «Налаштування → Підказки».</li>
-          </ul>
-        `;
-                sec.insertAdjacentElement('afterend', hintsSection);
-            }
-        });
     }
 
     updateUI() {
