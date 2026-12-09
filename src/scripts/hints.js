@@ -435,8 +435,10 @@ class HintsManager {
         this.menuTourSeen = false;
         this.gameTourSeen = false;
 
-        this.inactivityDelayGame = 12000;
+        this.inactivityDelayGame = 6000;
+        this.tileHintDuration = 4000;
         this.inactivityTimer = null;
+        this.tileHintAutoHideTimer = null;
 
         this.isTileHintVisible = false;
         this.tileHintShownAt = 0;
@@ -454,6 +456,9 @@ class HintsManager {
 
         this.darkMirror = null;
         this.overlayLayer = null;
+        this.tileHintLayer = null;
+        this.tileHintButton = null;
+        this.tileHintHideTimer = null;
         this.hintsTab = null;
         this.hintsContent = null;
         this.isPanelOpen = false;
@@ -647,6 +652,38 @@ class HintsManager {
         this.overlayLayer.className = 'hints-overlay-layer';
         this.overlayLayer.id = 'hintsOverlayLayer';
         document.body.appendChild(this.overlayLayer);
+
+        this.tileHintLayer = document.createElement('div');
+        this.tileHintLayer.className = 'tile-hint-overlay-layer';
+        this.tileHintLayer.id = 'tileHintOverlayLayer';
+        document.body.appendChild(this.tileHintLayer);
+
+        this.tileHintButton = document.createElement('button');
+        this.tileHintButton.className = 'tile-hint-button';
+        this.tileHintButton.id = 'tileHintButton';
+        this.tileHintButton.type = 'button';
+        this.tileHintButton.textContent = 'ПІДКАЗКА';
+        this.tileHintButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.showTileHint(true);
+        });
+        document.body.appendChild(this.tileHintButton);
+    }
+
+    syncTileHintButtonState() {
+        if (!this.tileHintButton) return;
+
+        const inGame = this.isGameScreenVisible();
+        this.tileHintButton.classList.toggle('show', inGame);
+
+        const timerContainer = document.getElementById('timerContainer');
+        const timerShown = timerContainer && timerContainer.classList.contains('show');
+        this.tileHintButton.classList.toggle('no-timer', !timerShown);
+
+        const isPaused = window.gamePause && window.gamePause.getIsPaused();
+        const isWon = window.victoryHandler && window.victoryHandler.isGameWon();
+        const isDefeat = window.gameTimer && window.gameTimer.isDefeatShowing;
+        this.tileHintButton.disabled = Boolean(isPaused || isWon || isDefeat);
     }
 
     createHintsSettingsPanel() {
@@ -760,6 +797,12 @@ class HintsManager {
                 this.tileHintsEnabled = this.tileHintsCheckbox.checked;
                 this.updateUI();
                 this.saveSettings();
+
+                if (!this.tileHintsEnabled) {
+                    this.hideTileHint(false);
+                } else {
+                    this.resetInactivityTimer();
+                }
             });
         }
 
@@ -828,6 +871,7 @@ class HintsManager {
                 window.gamePanel.shuffleAndRender = () => {
                     this.hideAllHints(true);
                     origShuffleRender();
+                    this.syncTileHintButtonState();
                 };
             }
             if (typeof window.gamePanel.hidePanel === 'function') {
@@ -835,6 +879,9 @@ class HintsManager {
                 window.gamePanel.hidePanel = () => {
                     this.hideAllHints(true);
                     origHidePanel();
+                    if (this.tileHintButton) {
+                        this.tileHintButton.classList.remove('show');
+                    }
                 };
             }
         }
@@ -861,6 +908,13 @@ class HintsManager {
                     this.resetInactivityTimer();
                 };
             }
+            if (typeof window.gameMechanics.cleanup === 'function') {
+                const origCleanup = window.gameMechanics.cleanup.bind(window.gameMechanics);
+                window.gameMechanics.cleanup = () => {
+                    origCleanup();
+                    this.resetInactivityTimer();
+                };
+            }
         }
 
         if (window.gamePause) {
@@ -869,15 +923,35 @@ class HintsManager {
                 window.gamePause.pauseGame = () => {
                     this.hideAllHints(false);
                     origPause();
+                    this.syncTileHintButtonState();
                 };
             }
             if (typeof window.gamePause.resumeGame === 'function') {
                 const origResume = window.gamePause.resumeGame.bind(window.gamePause);
                 window.gamePause.resumeGame = () => {
                     origResume();
+                    this.syncTileHintButtonState();
                     this.resetInactivityTimer();
                 };
             }
+        }
+
+        if (window.victoryHandler && typeof window.victoryHandler.showVictory === 'function') {
+            const origVictory = window.victoryHandler.showVictory.bind(window.victoryHandler);
+            window.victoryHandler.showVictory = () => {
+                this.hideAllHints(false);
+                origVictory();
+                this.syncTileHintButtonState();
+            };
+        }
+
+        if (window.gameTimer && typeof window.gameTimer.triggerDefeat === 'function') {
+            const origDefeat = window.gameTimer.triggerDefeat.bind(window.gameTimer);
+            window.gameTimer.triggerDefeat = () => {
+                this.hideAllHints(false);
+                origDefeat();
+                this.syncTileHintButtonState();
+            };
         }
 
         if (window.settingsModal) {
@@ -976,6 +1050,8 @@ class HintsManager {
 
         if (gamePanel) {
             const gameObserver = new MutationObserver(() => {
+                this.syncTileHintButtonState();
+
                 if (this.isGameScreenVisible()) {
                     if (this.uiHintsEnabled && !this.gameTourSeen) {
                         const gridSize = window.gamePanel ? window.gamePanel.getGridSize() : 4;
@@ -983,6 +1059,8 @@ class HintsManager {
                         setTimeout(() => {
                             if (this.isGameScreenVisible() && this.uiHintsEnabled && !this.gameTourSeen) {
                                 this.startUiTour(false);
+                            } else {
+                                this.resetInactivityTimer();
                             }
                         }, spawnDuration);
                     } else {
@@ -994,6 +1072,11 @@ class HintsManager {
                 attributes: true,
                 attributeFilter: ['style', 'class'],
             });
+        }
+
+        this.syncTileHintButtonState();
+        if (this.isGameScreenVisible()) {
+            this.resetInactivityTimer();
         }
     }
 
@@ -1008,17 +1091,16 @@ class HintsManager {
                 if (dx <= 2 && dy <= 2) return;
                 if (this.isUiTourActive) return;
 
-                if (this.isTileHintVisible && performance.now() - this.tileHintShownAt > 250) {
-                    this.hideTileHint(true);
-                } else if (!this.isTileHintVisible) {
+                if (!this.isTileHintVisible) {
                     this.resetInactivityTimer();
                 }
             },
             { passive: true }
         );
 
-        const onPointerOrTouch = () => {
+        const onPointerOrTouch = (e) => {
             if (this.isUiTourActive) return;
+            if (e && e.target && e.target.closest('#tileHintButton')) return;
 
             if (this.isTileHintVisible) {
                 this.hideTileHint(true);
@@ -1114,6 +1196,17 @@ class HintsManager {
                 }
             );
 
+            const tileHintButton = document.getElementById('tileHintButton');
+            if (tileHintButton && tileHintButton.classList.contains('show')) {
+                steps.push({
+                    elementId: 'tileHintButton',
+                    title: 'Кнопка швидкої підказки',
+                    description:
+                        'Натисніть «ПІДКАЗКА» у будь-який момент, щоб одразу побачити наступний правильний хід — навіть якщо автопідказки вимкнені в налаштуваннях.',
+                    round: false,
+                });
+            }
+
             const timerContainer = document.getElementById('timerContainer');
             if (timerContainer && timerContainer.classList.contains('show')) {
                 steps.push({
@@ -1125,13 +1218,31 @@ class HintsManager {
                 });
             }
 
-            steps.push({
-                elementId: 'gameSettingsButton',
-                title: 'Налаштування гри',
-                description:
-                    'Тут можна змінити гучність звуків, складність (3×3, 4×4, 5×5), прочитати правила або вимкнути підказки.',
-                round: true,
-            });
+            steps.push(
+                {
+                    elementId: 'gameSettingsButton',
+                    title: 'Налаштування гри',
+                    description:
+                        'Тут можна змінити гучність звуків, складність (3×3, 4×4, 5×5), прочитати правила або вимкнути підказки.',
+                    round: true,
+                },
+                {
+                    elementId: 'panelGrid',
+                    title: 'Ігрове поле та мета гри',
+                    description:
+                        'Розставте всі фішки по порядку зліва направо та зверху вниз (від 1 до 15), залишивши порожню клітинку в правому нижньому куті.',
+                    round: false,
+                    shape: 'board',
+                },
+                {
+                    elementId: 'panelGrid',
+                    title: 'Як переміщати фішки',
+                    description:
+                        'Затисніть фішку поруч із порожньою клітинкою мишкою або пальцем і перетягніть її на вільне місце (підсвітиться зеленим). За один хід рухається лише одна сусідня фішка.',
+                    round: false,
+                    shape: 'board',
+                }
+            );
         } else if (this.isMainMenuVisible()) {
             steps.push(
                 {
@@ -1240,7 +1351,7 @@ class HintsManager {
             this.spotlightRing.style.top = `${Math.round(rect.top - pad)}px`;
             this.spotlightRing.style.width = `${Math.round(rect.width + pad * 2)}px`;
             this.spotlightRing.style.height = `${Math.round(rect.height + pad * 2)}px`;
-            this.spotlightRing.style.borderRadius = step.round ? '50%' : '200px';
+            this.spotlightRing.style.borderRadius = step.shape === 'board' ? '18px' : (step.round ? '50%' : '200px');
             this.spotlightRing.classList.add('visible');
         }
 
@@ -1401,10 +1512,10 @@ class HintsManager {
         this.resetInactivityTimer();
     }
 
-    /* ================= ПІДКАЗКИ ПО ФІШКАХ (ПРИ ДОВГІЙ БЕЗДІЯЛЬНОСТІ) ================= */
+    /* ================= ПІДКАЗКИ ПО ФІШКАХ (ПРИ БЕЗДІЯЛЬНОСТІ ТА ПО КНОПЦІ) ================= */
 
-    canTriggerTileHintNow() {
-        if (!this.tileHintsEnabled) return false;
+    canTriggerTileHintNow(force = false) {
+        if (!force && !this.tileHintsEnabled) return false;
         if (this.isUiTourActive) return false;
         if (!this.isGameScreenVisible()) return false;
 
@@ -1432,29 +1543,62 @@ class HintsManager {
             this.inactivityTimer = null;
         }
 
-        if (!this.canTriggerTileHintNow()) return;
+        // Якщо фішки ще анімовано з'являються — перезапускаємо перевірку одразу після їх появи
+        if (window.gamePanel && window.gamePanel.isInitializing && this.isGameScreenVisible()) {
+            this.inactivityTimer = setTimeout(() => {
+                this.resetInactivityTimer();
+            }, 350);
+            return;
+        }
+
+        if (!this.canTriggerTileHintNow(false)) return;
 
         this.inactivityTimer = setTimeout(() => {
-            if (this.canTriggerTileHintNow() && !this.isTileHintVisible) {
-                this.showTileHint();
+            if (this.canTriggerTileHintNow(false) && !this.isTileHintVisible) {
+                this.showTileHint(false);
             }
         }, this.inactivityDelayGame);
     }
 
-    showTileHint() {
-        if (!this.canTriggerTileHintNow()) return;
+    showTileHint(force = false) {
+        if (!this.canTriggerTileHintNow(force)) return;
+
+        if (this.inactivityTimer) {
+            clearTimeout(this.inactivityTimer);
+            this.inactivityTimer = null;
+        }
+
+        if (this.tileHintHideTimer) {
+            clearTimeout(this.tileHintHideTimer);
+            this.tileHintHideTimer = null;
+        }
+
+        if (this.tileHintAutoHideTimer) {
+            clearTimeout(this.tileHintAutoHideTimer);
+            this.tileHintAutoHideTimer = null;
+        }
 
         this.isTileHintVisible = true;
         this.tileHintShownAt = performance.now();
 
-        this.pauseBackgroundMusicForHints();
-
-        document.body.classList.add('tile-hint-active');
-        if (this.darkMirror) this.darkMirror.classList.add('active');
-        if (this.overlayLayer) this.overlayLayer.classList.add('active');
-
         this.renderTileHintOverlay();
+
+        if (this.tileHintLayer) {
+            this.tileHintLayer.classList.remove('active');
+            requestAnimationFrame(() => {
+                if (this.tileHintLayer && this.isTileHintVisible) {
+                    this.tileHintLayer.classList.add('active');
+                }
+            });
+        }
+
+        this.tileHintAutoHideTimer = setTimeout(() => {
+            this.tileHintAutoHideTimer = null;
+            this.hideTileHint(true);
+        }, this.tileHintDuration);
     }
+
+
 
     hideTileHint(restartTimer = true) {
         if (this.inactivityTimer) {
@@ -1462,16 +1606,22 @@ class HintsManager {
             this.inactivityTimer = null;
         }
 
+        if (this.tileHintAutoHideTimer) {
+            clearTimeout(this.tileHintAutoHideTimer);
+            this.tileHintAutoHideTimer = null;
+        }
+
         if (this.isTileHintVisible) {
             this.isTileHintVisible = false;
-            document.body.classList.remove('tile-hint-active');
 
-            if (!this.isUiTourActive) {
-                if (this.darkMirror) this.darkMirror.classList.remove('active');
-                if (this.overlayLayer) {
-                    this.overlayLayer.classList.remove('active');
-                    this.overlayLayer.innerHTML = '';
-                }
+            if (this.tileHintLayer) {
+                this.tileHintLayer.classList.remove('active');
+                this.tileHintHideTimer = setTimeout(() => {
+                    if (!this.isTileHintVisible && this.tileHintLayer) {
+                        this.tileHintLayer.innerHTML = '';
+                    }
+                    this.tileHintHideTimer = null;
+                }, 400);
             }
 
             const panelGrid = document.getElementById('panelGrid');
@@ -1483,8 +1633,6 @@ class HintsManager {
                 .forEach((cell) => {
                     cell.classList.remove('hint-source-tile', 'hint-target-empty');
                 });
-
-            this.resumeBackgroundMusicAfterHints();
         }
 
         if (restartTimer) {
@@ -1493,8 +1641,22 @@ class HintsManager {
     }
 
     renderTileHintOverlay() {
-        if (!this.overlayLayer || !window.gamePanel) return;
-        this.overlayLayer.innerHTML = '';
+        if (!this.tileHintLayer || !window.gamePanel) return;
+        if (this.tileHintHideTimer) {
+            clearTimeout(this.tileHintHideTimer);
+            this.tileHintHideTimer = null;
+        }
+        this.tileHintLayer.innerHTML = '';
+
+        const panelGrid = document.getElementById('panelGrid');
+        if (panelGrid) {
+            panelGrid.classList.remove('hint-board-active');
+        }
+        document
+            .querySelectorAll('.hint-source-tile, .hint-target-empty')
+            .forEach((cell) => {
+                cell.classList.remove('hint-source-tile', 'hint-target-empty');
+            });
 
         const grid = window.gamePanel.grid;
         if (!grid || !grid.length) return;
@@ -1503,7 +1665,6 @@ class HintsManager {
         if (!solution || solution.length === 0) return;
 
         const nextMove = solution[0];
-        const panelGrid = document.getElementById('panelGrid');
         if (!panelGrid) return;
 
         const sourceCell = panelGrid.querySelector(
@@ -1516,6 +1677,7 @@ class HintsManager {
         if (!sourceCell || !targetCell) return;
 
         panelGrid.classList.add('hint-board-active');
+        sourceCell.style.opacity = '1';
         sourceCell.classList.add('hint-source-tile');
         targetCell.classList.add('hint-target-empty');
 
@@ -1544,7 +1706,7 @@ class HintsManager {
         arrow.textContent = arrowSymbols[nextMove.direction];
         arrow.style.left = `${Math.round(midX)}px`;
         arrow.style.top = `${Math.round(midY)}px`;
-        this.overlayLayer.appendChild(arrow);
+        this.tileHintLayer.appendChild(arrow);
 
         const previewSteps = solution
             .slice(0, 3)
@@ -1560,11 +1722,9 @@ class HintsManager {
       <div class="hint-tile-banner-sub">
         Найближчі кроки: ${previewSteps} (залишилось: ${solution.length})
       </div>
-      <div class="hint-tile-banner-disable">
-        Вимкнути підказки можна в Налаштуваннях → Підказки
-      </div>
+      
     `;
-        this.overlayLayer.appendChild(banner);
+        this.tileHintLayer.appendChild(banner);
     }
 
     hideAllHints(restartTimer = true) {

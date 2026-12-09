@@ -30,12 +30,8 @@ body.ui-tour-active #shuffleButton:not(.hint-ui-spotlight),
 body.ui-tour-active #pauseButton:not(.hint-ui-spotlight),
 body.ui-tour-active #gameSettingsButton:not(.hint-ui-spotlight),
 body.ui-tour-active #timerContainer:not(.hint-ui-spotlight),
-body.ui-tour-active #panelGrid,
-body.tile-hint-active #backButton,
-body.tile-hint-active #shuffleButton,
-body.tile-hint-active #pauseButton,
-body.tile-hint-active #gameSettingsButton,
-body.tile-hint-active #timerContainer {
+body.ui-tour-active #tileHintButton:not(.hint-ui-spotlight),
+body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     filter: brightness(0.16) !important;
     pointer-events: none !important;
     z-index: 1 !important;
@@ -286,26 +282,90 @@ body.tile-hint-active #timerContainer {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* ================= ПІДКАЗКИ ФІШОК (ПРИ БЕЗДІЯЛЬНОСТІ) ================= */
+/* ================= ПІДКАЗКИ ФІШОК ТА КНОПКА ПІДКАЗКИ ================= */
 
-.panel-grid.hint-board-active {
-    z-index: 99992 !important;
-    box-shadow:
-        0 0 0 4px rgba(120, 197, 253, 0.6),
-        0 0 40px rgba(33, 146, 243, 0.65);
+.tile-hint-overlay-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 995;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
 }
 
-.panel-grid.hint-board-active .panel-cell:not(.hint-source-tile):not(.hint-target-empty) {
-    filter: brightness(0.4);
+.tile-hint-overlay-layer.active {
+    opacity: 1;
+}
+
+.tile-hint-button {
+    position: fixed;
+    bottom: 92px;
+    right: 20px;
+    width: 200px;
+    height: 48px;
+    background: linear-gradient(135deg, #2192F3, #2192F3, #78C5FD, #CBE5FF);
+    border: 3px solid #CBE5FF;
+    border-radius: 200px;
+    color: #FFFFFF;
+    font-family: 'Kurale', serif;
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45);
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.3),
+        0 0 14px rgba(120, 197, 253, 0.45);
+    cursor: pointer;
+    z-index: 998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, bottom 0.25s ease;
+}
+
+.tile-hint-button.show {
+    display: flex;
+}
+
+.tile-hint-button.no-timer {
+    bottom: 20px;
+}
+
+.tile-hint-button:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow:
+        0 7px 20px rgba(0, 0, 0, 0.35),
+        0 0 22px rgba(203, 229, 255, 0.85);
+}
+
+.tile-hint-button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.tile-hint-button:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.panel-grid {
+    transition: box-shadow 0.4s ease;
+}
+
+.panel-grid.hint-board-active {
+    box-shadow:
+        0 0 0 3px rgba(120, 197, 253, 0.55),
+        0 0 28px rgba(33, 146, 243, 0.45);
 }
 
 .panel-cell.hint-source-tile {
-    z-index: 99994 !important;
+    opacity: 1 !important;
+    z-index: 20 !important;
     border-color: #cbe5ff !important;
     box-shadow:
         0 0 0 5px #78c5fd,
-        0 0 28px #2192f3,
-        0 0 50px rgba(203, 229, 255, 0.95) !important;
+        0 0 24px #2192f3,
+        0 0 42px rgba(203, 229, 255, 0.95) !important;
     animation: hintTilePulse 1.3s ease-in-out infinite !important;
 }
 
@@ -313,23 +373,23 @@ body.tile-hint-active #timerContainer {
 
     0%,
     100% {
-        transform: scale(1.03);
+        transform: scale(1);
     }
 
     50% {
-        transform: scale(1.1);
+        transform: scale(1.08);
     }
 }
 
 .panel-cell.hint-target-empty {
-    z-index: 99993 !important;
+    z-index: 15 !important;
     background: radial-gradient(circle,
             rgba(120, 197, 253, 0.45) 0%,
             rgba(33, 146, 243, 0.2) 70%) !important;
     border: 6px dashed #cbe5ff !important;
     box-shadow:
-        inset 0 0 20px rgba(120, 197, 253, 0.7),
-        0 0 25px rgba(33, 146, 243, 0.85) !important;
+        inset 0 0 18px rgba(120, 197, 253, 0.7),
+        0 0 22px rgba(33, 146, 243, 0.85) !important;
     animation: hintTargetPulse 1.3s ease-in-out infinite !important;
 }
 
@@ -567,9 +627,25 @@ body.tile-hint-active #timerContainer {
         border-width: 3px;
     }
 
+    .tile-hint-button {
+        width: 118px;
+        height: 40px;
+        bottom: 82px;
+        font-size: 15px;
+        border-width: 2px;
+    }
+
+    .tile-hint-button.no-timer {
+        bottom: 20px;
+    }
+
+    .tile-hint-button:hover:not(:disabled) {
+        transform: none;
+    }
+
     .hint-tile-banner {
         top: auto;
-        bottom: 84px;
+        bottom: 134px;
         padding: 8px 14px;
     }
 
