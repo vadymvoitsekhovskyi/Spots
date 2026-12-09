@@ -23,6 +23,15 @@ class VisibilityManager {
     window.addEventListener('pagehide', () => {
       this.pauseAllMedia();
     });
+
+    const resumeOnUserGesture = (e) => {
+      if (e.target && e.target.closest('#pauseButton')) return;
+      this.resumeAllMedia();
+    };
+
+    document.addEventListener('pointerdown', resumeOnUserGesture, { passive: true });
+    document.addEventListener('touchstart', resumeOnUserGesture, { passive: true });
+    document.addEventListener('keydown', resumeOnUserGesture);
   }
 
   isGameSceneActive() {
@@ -49,6 +58,23 @@ class VisibilityManager {
     }
   }
 
+  tryResumeAudio(audio) {
+    if (!audio || audio.dataset.wasPlaying !== 'true') return;
+
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          delete audio.dataset.wasPlaying;
+        })
+        .catch(() => {
+          // Залишаємо wasPlaying = 'true', щоб музика увімкнулась при першому кліку/дотику
+        });
+    } else {
+      delete audio.dataset.wasPlaying;
+    }
+  }
+
   resumeAllMedia() {
     if (document.hidden) return;
 
@@ -67,34 +93,19 @@ class VisibilityManager {
         typeof window.gamePause.getIsPaused === 'function' &&
         window.gamePause.getIsPaused();
 
-      if (
-        gameMusic &&
-        gameMusic.dataset.wasPlaying === 'true' &&
-        !isGamePaused
-      ) {
-        gameMusic
-          .play()
-          .catch((e) => console.log('Autoplay prevented:', e));
+      if (isGamePaused) {
+        if (gameMusic) delete gameMusic.dataset.wasPlaying;
+        return;
       }
-      if (gameMusic) {
-        delete gameMusic.dataset.wasPlaying;
-      }
+
+      this.tryResumeAudio(gameMusic);
     } else {
       if (gameMusic) {
         gameMusic.pause();
         delete gameMusic.dataset.wasPlaying;
       }
 
-      if (backgroundMusic && backgroundMusic.dataset.wasPlaying === 'true') {
-        backgroundMusic
-          .play()
-          .catch((e) => console.log('Autoplay prevented:', e));
-        delete backgroundMusic.dataset.wasPlaying;
-      }
+      this.tryResumeAudio(backgroundMusic);
     }
   }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  window.visibilityManager = new VisibilityManager();
-});

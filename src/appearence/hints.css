@@ -299,29 +299,26 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
 
 .tile-hint-button {
     position: fixed;
-    bottom: 92px;
-    right: 20px;
-    width: 200px;
-    height: 48px;
-    background: linear-gradient(135deg, #2192F3, #2192F3, #78C5FD, #CBE5FF);
-    border: 3px solid #CBE5FF;
-    border-radius: 200px;
-    color: #FFFFFF;
-    font-family: 'Kurale', serif;
-    font-size: 21px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45);
-    box-shadow:
-        0 5px 15px rgba(0, 0, 0, 0.3),
-        0 0 14px rgba(120, 197, 253, 0.45);
+    bottom: 20px;
+    right: 235px;
+    width: 70px;
+    height: 70px;
+    background-color: transparent;
+    border: none;
+    padding: 0;
     cursor: pointer;
     z-index: 998;
     display: none;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, bottom 0.25s ease;
+    transition: transform 0.25s ease, opacity 0.2s ease, right 0.25s ease, bottom 0.25s ease;
+}
+
+.tile-hint-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 .tile-hint-button.show {
@@ -330,17 +327,17 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
 
 .tile-hint-button.no-timer {
     bottom: 20px;
+    right: 20px;
 }
 
-.tile-hint-button:hover:not(:disabled) {
-    transform: scale(1.05);
-    box-shadow:
-        0 7px 20px rgba(0, 0, 0, 0.35),
-        0 0 22px rgba(203, 229, 255, 0.85);
+@media (hover: hover) and (pointer: fine) {
+    .tile-hint-button:hover:not(:disabled) {
+        transform: scaleX(1.1);
+    }
 }
 
 .tile-hint-button:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.95);
 }
 
 .tile-hint-button:disabled {
@@ -413,20 +410,38 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     height: 64px;
     margin-left: -32px;
     margin-top: -32px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2192f3, #78c5fd, #cbe5ff);
-    border: 4px solid #ffffff;
-    color: #1b2a38;
-    font-size: 34px;
-    font-weight: bold;
+    background: transparent;
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.6),
-        0 0 22px #78c5fd;
     pointer-events: none;
+    will-change: transform;
     z-index: 99999;
+}
+
+.hint-direction-arrow img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.hint-direction-arrow.dir-down img {
+    transform: rotate(0deg);
+}
+
+.hint-direction-arrow.dir-left img {
+    transform: rotate(90deg);
+}
+
+.hint-direction-arrow.dir-up img {
+    transform: rotate(180deg);
+}
+
+.hint-direction-arrow.dir-right img {
+    transform: rotate(-90deg);
 }
 
 .hint-direction-arrow.dir-right {
@@ -619,24 +634,22 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     }
 
     .hint-direction-arrow {
-        width: 46px;
-        height: 46px;
-        margin-left: -23px;
-        margin-top: -23px;
-        font-size: 24px;
-        border-width: 3px;
+        width: 32px;
+        height: 32px;
+        margin-left: -16px;
+        margin-top: -16px;
     }
 
     .tile-hint-button {
-        width: 118px;
-        height: 40px;
-        bottom: 82px;
-        font-size: 15px;
-        border-width: 2px;
+        width: 50px;
+        height: 50px;
+        bottom: 20px;
+        right: 132px;
     }
 
     .tile-hint-button.no-timer {
         bottom: 20px;
+        right: 20px;
     }
 
     .tile-hint-button:hover:not(:disabled) {
@@ -645,7 +658,7 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
 
     .hint-tile-banner {
         top: auto;
-        bottom: 134px;
+        bottom: 86px;
         padding: 8px 14px;
     }
 

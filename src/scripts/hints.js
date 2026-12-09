@@ -662,7 +662,13 @@ class HintsManager {
         this.tileHintButton.className = 'tile-hint-button';
         this.tileHintButton.id = 'tileHintButton';
         this.tileHintButton.type = 'button';
-        this.tileHintButton.textContent = 'ПІДКАЗКА';
+        this.tileHintButton.setAttribute('aria-label', 'Підказка');
+
+        const hintIcon = document.createElement('img');
+        hintIcon.src = 'https://cdn-icons-png.flaticon.com/128/8789/8789791.png';
+        hintIcon.alt = 'Підказка';
+        this.tileHintButton.appendChild(hintIcon);
+
         this.tileHintButton.addEventListener('click', (e) => {
             e.stopPropagation();
             this.showTileHint(true);
@@ -677,7 +683,13 @@ class HintsManager {
         this.tileHintButton.classList.toggle('show', inGame);
 
         const timerContainer = document.getElementById('timerContainer');
-        const timerShown = timerContainer && timerContainer.classList.contains('show');
+        const timerDisabled =
+            window.gameplayManager && window.gameplayManager.getTimerDisabled();
+        const timerShown = Boolean(
+            timerContainer &&
+            timerContainer.classList.contains('show') &&
+            !timerDisabled
+        );
         this.tileHintButton.classList.toggle('no-timer', !timerShown);
 
         const isPaused = window.gamePause && window.gamePause.getIsPaused();
@@ -1072,6 +1084,17 @@ class HintsManager {
                 attributes: true,
                 attributeFilter: ['style', 'class'],
             });
+
+            const timerContainer = document.getElementById('timerContainer');
+            if (timerContainer) {
+                const timerObserver = new MutationObserver(() => {
+                    this.syncTileHintButtonState();
+                });
+                timerObserver.observe(timerContainer, {
+                    attributes: true,
+                    attributeFilter: ['class'],
+                });
+            }
         }
 
         this.syncTileHintButtonState();
@@ -1202,8 +1225,8 @@ class HintsManager {
                     elementId: 'tileHintButton',
                     title: 'Кнопка швидкої підказки',
                     description:
-                        'Натисніть «ПІДКАЗКА» у будь-який момент, щоб одразу побачити наступний правильний хід — навіть якщо автопідказки вимкнені в налаштуваннях.',
-                    round: false,
+                        'Натисніть на лампочку у будь-який момент, щоб одразу побачити наступний правильний хід — навіть якщо автопідказки вимкнені в налаштуваннях.',
+                    round: true,
                 });
             }
 
@@ -1703,9 +1726,14 @@ class HintsManager {
 
         const arrow = document.createElement('div');
         arrow.className = `hint-direction-arrow dir-${nextMove.direction}`;
-        arrow.textContent = arrowSymbols[nextMove.direction];
         arrow.style.left = `${Math.round(midX)}px`;
         arrow.style.top = `${Math.round(midY)}px`;
+
+        const arrowImg = document.createElement('img');
+        arrowImg.src = 'https://cdn-icons-png.flaticon.com/128/17735/17735597.png';
+        arrowImg.alt = directionWords[nextMove.direction];
+        arrow.appendChild(arrowImg);
+
         this.tileHintLayer.appendChild(arrow);
 
         const previewSteps = solution
