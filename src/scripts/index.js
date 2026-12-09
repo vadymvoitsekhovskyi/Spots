@@ -3,6 +3,8 @@ class ClickSoundManager {
     this.clickSound = null;
     this.volume = 0.5;
     this.enabled = true;
+    this.lastPlayTime = 0;
+    this.minIntervalMs = 50;
     this.init();
   }
 
@@ -25,44 +27,29 @@ class ClickSoundManager {
 
   addClickHandlers() {
     document.addEventListener('click', (event) => {
-      if (this.isButton(event.target) && !this.isPauseButton(event.target)) {
+      const buttonElement = this.getTargetButton(event.target);
+      if (buttonElement && !this.isPauseButton(buttonElement)) {
         this.playClickSound();
       }
     });
+  }
 
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === Node.ELEMENT_NODE) {
-            if (this.isButton(node)) { }
-            const buttons = node.querySelectorAll && node.querySelectorAll(this.getButtonSelectors());
-            if (buttons && buttons.length > 0) { }
-          }
-        });
-      });
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+  getTargetButton(element) {
+    if (!element || !element.closest) return null;
+    return element.closest(this.getButtonSelectors());
   }
 
   isButton(element) {
-    if (!element || !element.tagName) return false;
-
-    const tagName = element.tagName.toLowerCase();
-    const hasButtonClass = element.classList.contains('game-button') ||
-      element.classList.contains('back-button') ||
-      element.classList.contains('modal-button');
-
-    return tagName === 'button' || hasButtonClass || element.getAttribute('role') === 'button';
+    return Boolean(this.getTargetButton(element));
   }
 
   isPauseButton(element) {
-    return element && (element.id === 'pauseButton' || element.classList.contains('pause-button') ||
-      (element.parentElement && (element.parentElement.id === 'pauseButton' ||
-        element.parentElement.classList.contains('pause-button'))));
+    return Boolean(
+      element &&
+      (element.id === 'pauseButton' ||
+        element.classList.contains('pause-button') ||
+        element.closest('#pauseButton, .pause-button'))
+    );
   }
 
   getButtonSelectors() {
@@ -72,8 +59,13 @@ class ClickSoundManager {
   playClickSound() {
     if (!this.enabled) return;
 
+    const now = performance.now();
+    if (now - this.lastPlayTime < this.minIntervalMs) return;
+    this.lastPlayTime = now;
+
     try {
       this.updateVolumeFromSoundManager();
+      this.clickSound.pause();
       this.clickSound.currentTime = 0;
       this.clickSound.play().catch((error) => {
         console.log('Click sound autoplay prevented:', error);
@@ -99,14 +91,14 @@ class ClickSoundManager {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  window.clickSoundManager = new ClickSoundManager();
-});
+function initClickSoundManager() {
+  if (!window.clickSoundManager) {
+    window.clickSoundManager = new ClickSoundManager();
+  }
+}
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    window.clickSoundManager = new ClickSoundManager();
-  });
+  document.addEventListener('DOMContentLoaded', initClickSoundManager);
 } else {
-  window.clickSoundManager = new ClickSoundManager();
+  initClickSoundManager();
 }

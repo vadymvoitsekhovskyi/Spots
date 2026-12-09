@@ -12,9 +12,157 @@ class GamePanel {
     this.gameBackgroundVideo = document.getElementById('gameBackgroundVideo');
     this.animationTimeouts = [];
     this.isInitializing = false;
+    this.isTransitioning = false;
+    this.buttonsBound = false;
     this.updateGridSize();
     this.initializeGrid();
     this.bindEvents();
+  }
+
+  delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  waitForNextFrames(count = 2) {
+    return new Promise((resolve) => {
+      const step = (remaining) => {
+        if (remaining <= 0) {
+          resolve();
+        } else {
+          requestAnimationFrame(() => step(remaining - 1));
+        }
+      };
+      step(count);
+    });
+  }
+
+  waitForVideoReady(video, timeoutMs = 4000) {
+    if (!video) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        video.removeEventListener('canplay', done);
+        video.removeEventListener('playing', done);
+        video.removeEventListener('loadeddata', done);
+        video.removeEventListener('error', done);
+        resolve();
+      };
+
+      const timer = setTimeout(done, timeoutMs);
+
+      video.muted = true;
+      video.playsInline = true;
+      video.classList.add('show');
+
+      if (video.readyState === 0) {
+        video.load();
+      }
+
+      video.play().catch(() => { });
+
+      if (video.readyState >= 3) {
+        done();
+        return;
+      }
+
+      video.addEventListener('canplay', done);
+      video.addEventListener('playing', done);
+      video.addEventListener('loadeddata', done);
+      video.addEventListener('error', done);
+    });
+  }
+
+  waitForAudioReady(audio, shouldPlay = true, timeoutMs = 3000) {
+    if (!audio) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        audio.removeEventListener('canplay', done);
+        audio.removeEventListener('canplaythrough', done);
+        audio.removeEventListener('error', done);
+
+        if (shouldPlay) {
+          audio.currentTime = 0;
+          const isPageInactive =
+            document.hidden ||
+            (typeof document.hasFocus === 'function' && !document.hasFocus());
+
+          if (isPageInactive) {
+            audio.dataset.wasPlaying = 'true';
+          } else {
+            delete audio.dataset.wasPlaying;
+            audio.play().catch(() => { });
+          }
+        }
+        resolve();
+      };
+
+      const timer = setTimeout(done, timeoutMs);
+
+      if (window.soundManager) {
+        const vol = window.soundManager.getCurrentVolume();
+        const muted = window.soundManager.isSoundMuted();
+        audio.volume = muted ? 0 : vol;
+      }
+
+      if (audio.readyState === 0) {
+        audio.load();
+      }
+
+      if (audio.readyState >= 3) {
+        done();
+        return;
+      }
+
+      audio.addEventListener('canplay', done);
+      audio.addEventListener('canplaythrough', done);
+      audio.addEventListener('error', done);
+    });
+  }
+
+  waitForImageReady(src, timeoutMs = 3000) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+
+      const timer = setTimeout(done, timeoutMs);
+      img.onload = done;
+      img.onerror = done;
+      img.src = src;
+
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(() => { });
+      }
+    });
+  }
+
+  async showLoadingOverlay() {
+    if (!this.loadingScreen) return;
+    this.loadingScreen.style.display = 'flex';
+    void this.loadingScreen.offsetWidth;
+    this.loadingScreen.classList.add('show');
+    await this.delay(350);
+  }
+
+  async hideLoadingOverlay() {
+    if (!this.loadingScreen) return;
+    this.loadingScreen.classList.remove('show');
+    await this.delay(350);
+    this.loadingScreen.style.display = 'none';
   }
 
   updateGridSize() {
@@ -68,7 +216,7 @@ class GamePanel {
   }
 
   clearAnimationTimeouts() {
-    this.animationTimeouts.forEach(timeoutId => {
+    this.animationTimeouts.forEach((timeoutId) => {
       clearTimeout(timeoutId);
     });
     this.animationTimeouts = [];
@@ -82,7 +230,7 @@ class GamePanel {
       panelGrid.setAttribute('data-grid-size', this.gridSize);
       const cells = panelGrid.querySelectorAll('.panel-cell:not(.animate-in)');
 
-      this.pendingCells = Array.from(cells).map(cell => ({
+      this.pendingCells = Array.from(cells).map((cell) => ({
         element: cell,
         row: parseInt(cell.getAttribute('data-row')),
         col: parseInt(cell.getAttribute('data-col'))
@@ -102,6 +250,7 @@ class GamePanel {
         this.animationTimeouts.push(timeoutId);
       });
 
+      const pendingCount = this.pendingCells.length;
       this.pendingCells = [];
 
       const finalTimeoutId = setTimeout(() => {
@@ -109,7 +258,7 @@ class GamePanel {
           window.gameMechanics.initializeMechanics();
         }
         this.isInitializing = false;
-      }, this.pendingCells.length * 100 + 500);
+      }, pendingCount * 100 + 500);
       this.animationTimeouts.push(finalTimeoutId);
     }
   }
@@ -124,20 +273,6 @@ class GamePanel {
     shuffleButton.style.display = 'block';
     gameSettingsButton.style.display = 'block';
     settingsButton.style.display = 'none';
-
-    backButton.addEventListener('click', () => {
-      this.showConfirmModal();
-    });
-
-    shuffleButton.addEventListener('click', () => {
-      this.shuffleAndRender();
-    });
-
-    gameSettingsButton.addEventListener('click', () => {
-      if (window.settingsModal) {
-        window.settingsModal.openModal();
-      }
-    });
   }
 
   showBackButton() {
@@ -154,7 +289,7 @@ class GamePanel {
     }
 
     if (window.gamePause) {
-      window.gamePause.resetPauseState(); // <--- ЗАМІНИТИ enablePauseButton() НА ЦЕЙ РЯДОК
+      window.gamePause.resetPauseState();
     }
 
     const gameSettingsButton = document.getElementById('gameSettingsButton');
@@ -209,7 +344,6 @@ class GamePanel {
 
     const confirmHandler = () => {
       this.modalOverlay.style.display = 'none';
-      // <--- ЗВІДСИ ПРИБРАТИ resetPauseState() ТА this.showTiles()
       this.hidePanel();
       confirmButton.removeEventListener('click', confirmHandler);
       cancelButton.removeEventListener('click', cancelHandler);
@@ -296,148 +430,205 @@ class GamePanel {
     this.animationTimeouts.push(finalTimeoutId);
   }
 
-  showPanel() {
+  async showPanel() {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+
     const mainMenu = document.getElementById('mainMenu');
     const gamePanel = document.getElementById('gamePanel');
+    const panelGrid = document.getElementById('panelGrid');
+    const gameSettingsButton = document.getElementById('gameSettingsButton');
 
-    this.loadingScreen.style.display = 'flex';
+    await this.showLoadingOverlay();
 
-    setTimeout(() => {
-      this.fadeOverlay.classList.add('active');
+    if (mainMenu) {
+      mainMenu.style.display = 'none';
+      mainMenu.style.opacity = '';
+      mainMenu.style.transform = '';
+    }
+    if (this.backgroundVideo) {
+      this.backgroundVideo.classList.remove('show');
+      this.backgroundVideo.pause();
+    }
+    if (this.backgroundMusic) {
+      this.backgroundMusic.pause();
+      this.backgroundMusic.currentTime = 0;
+      delete this.backgroundMusic.dataset.wasPlaying;
+    }
 
-      setTimeout(() => {
-        this.backgroundVideo.classList.remove('show');
-        this.gameBackgroundVideo.classList.add('show');
-        this.backgroundMusic.pause();
-        this.gameMusic.currentTime = 0;
-        this.gameMusic.play().catch(() => { });
+    if (window.gamePause) {
+      window.gamePause.resetPauseState();
+    }
+    if (window.victoryHandler) {
+      window.victoryHandler.gameWon = false;
+    }
+    if (window.gameMechanics) {
+      window.gameMechanics.setVictoryState(false);
+    }
+    if (gameSettingsButton) {
+      gameSettingsButton.disabled = false;
+      gameSettingsButton.style.opacity = '';
+      gameSettingsButton.style.pointerEvents = '';
+    }
 
-        mainMenu.style.opacity = '0';
-        mainMenu.style.transform = 'scale(0.8)';
+    this.updateGridSize();
+    if (panelGrid) {
+      panelGrid.innerHTML = '';
+      panelGrid.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
+      panelGrid.style.gridTemplateRows = `repeat(${this.gridSize}, 1fr)`;
+    }
+    this.showTiles();
 
-        setTimeout(() => {
-          mainMenu.style.display = 'none';
-          gamePanel.style.display = 'flex';
-          this.loadingScreen.style.display = 'none';
+    if (gamePanel) {
+      gamePanel.style.display = 'flex';
+      gamePanel.classList.add('show');
+    }
+    this.showGameButtons();
 
-          this.updateGridSize();
-          this.initializeGrid();
-          this.shuffleGrid();
-          this.renderPanel();
-          this.showGameButtons();
+    if (window.gameTimer) {
+      window.gameTimer.resetTimer();
+    }
 
-          if (window.gameTimer) {
-            window.gameTimer.startTimer();
-          }
+    await Promise.all([
+      this.waitForVideoReady(this.gameBackgroundVideo),
+      this.waitForAudioReady(this.gameMusic, true),
+      this.waitForImageReady('src/resources/panel.jpg'),
+      this.waitForNextFrames(2),
+      this.delay(300)
+    ]);
 
-          setTimeout(() => {
-            gamePanel.classList.add('show');
-            this.fadeOverlay.classList.remove('active');
-          }, 50);
-        }, 500);
-      }, 1000);
-    }, 2000);
+    await this.hideLoadingOverlay();
+
+    this.initializeGrid();
+    this.shuffleGrid();
+    this.renderPanel();
+
+    if (window.gameTimer) {
+      window.gameTimer.startTimer();
+    }
+
+    this.isTransitioning = false;
   }
 
-  hidePanel() {
+  async hidePanel() {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+
     this.clearAnimationTimeouts();
     this.isInitializing = false;
 
     const mainMenu = document.getElementById('mainMenu');
     const gamePanel = document.getElementById('gamePanel');
+    const panelGrid = document.getElementById('panelGrid');
     const backButton = document.getElementById('backButton');
     const shuffleButton = document.getElementById('shuffleButton');
     const gameSettingsButton = document.getElementById('gameSettingsButton');
     const settingsButton = document.getElementById('settingsButton');
 
-    this.loadingScreen.style.display = 'flex';
+    if (window.gameTimer) {
+      window.gameTimer.stopTimer();
+      window.gameTimer.hideTimer();
+    }
+    if (this.gameMusic) {
+      this.gameMusic.pause();
+      this.gameMusic.currentTime = 0;
+      delete this.gameMusic.dataset.wasPlaying;
+    }
+    if (window.fallingAnimation) {
+      window.fallingAnimation.clearAll();
+    }
+    if (window.victoryHandler) {
+      window.victoryHandler.gameWon = false;
+    }
 
-    setTimeout(() => {
-      this.fadeOverlay.classList.add('active');
+    await this.showLoadingOverlay();
 
-      setTimeout(() => {
-        this.gameBackgroundVideo.classList.remove('show');
-        this.backgroundVideo.classList.add('show');
+    if (this.gameBackgroundVideo) {
+      this.gameBackgroundVideo.classList.remove('show');
+      this.gameBackgroundVideo.pause();
+    }
 
-        this.gameMusic.pause();
+    if (backButton) backButton.style.display = 'none';
+    if (shuffleButton) shuffleButton.style.display = 'none';
+    if (gameSettingsButton) gameSettingsButton.style.display = 'none';
 
-        if (window.gameTimer) {
-          window.gameTimer.stopTimer();
-          window.gameTimer.hideTimer();
-        }
+    if (panelGrid) {
+      panelGrid.innerHTML = '';
+    }
+    this.showTiles();
 
-        this.backgroundMusic.currentTime = 0;
-        this.backgroundMusic.play().catch(() => { });
+    if (gamePanel) {
+      gamePanel.classList.remove('show');
+      gamePanel.style.display = 'none';
+      gamePanel.style.transform = '';
+      gamePanel.style.opacity = '';
+    }
 
-        backButton.style.transition = 'opacity 0.5s ease-in-out, transform 0.5s ease-in-out';
-        backButton.style.opacity = '0';
-        backButton.style.transform = 'scale(0.8)';
+    if (window.gamePause) {
+      window.gamePause.resetPauseState();
+    }
 
-        shuffleButton.style.transition = 'opacity 0.5s ease-in-out, transform 0.5s ease-in-out';
-        shuffleButton.style.opacity = '0';
-        shuffleButton.style.transform = 'scale(0.8)';
+    if (settingsButton) {
+      settingsButton.style.display = 'block';
+    }
+    if (mainMenu) {
+      mainMenu.style.display = 'flex';
+      mainMenu.style.opacity = '1';
+      mainMenu.style.transform = 'scale(1)';
+    }
 
-        gameSettingsButton.style.transition = 'opacity 0.5s ease-in-out, transform 0.5s ease-in-out';
-        gameSettingsButton.style.opacity = '0';
-        gameSettingsButton.style.transform = 'scale(0.8)';
+    await Promise.all([
+      this.waitForVideoReady(this.backgroundVideo),
+      this.waitForAudioReady(this.backgroundMusic, true),
+      this.waitForNextFrames(2),
+      this.delay(300)
+    ]);
 
-        gamePanel.style.transform = 'scale(0.3)';
-        gamePanel.style.opacity = '0';
-
-        settingsButton.style.display = 'block';
-
-        setTimeout(() => {
-          backButton.style.display = 'none';
-          backButton.style.opacity = '';
-          backButton.style.transform = '';
-          backButton.style.transition = '';
-
-          shuffleButton.style.display = 'none';
-          shuffleButton.style.opacity = '';
-          shuffleButton.style.transform = '';
-          shuffleButton.style.transition = '';
-
-          gameSettingsButton.style.display = 'none';
-          gameSettingsButton.style.opacity = '';
-          gameSettingsButton.style.transform = '';
-          gameSettingsButton.style.transition = '';
-
-          gamePanel.classList.remove('show');
-          gamePanel.style.display = 'none';
-          this.showTiles();
-          gamePanel.style.transform = '';
-          gamePanel.style.opacity = '';
-          this.loadingScreen.style.display = 'none';
-
-          mainMenu.style.display = 'flex';
-          mainMenu.style.opacity = '0';
-          mainMenu.style.transform = 'scale(0.8)';
-
-          setTimeout(() => {
-            mainMenu.style.opacity = '1';
-            mainMenu.style.transform = 'scale(1)';
-            this.fadeOverlay.classList.remove('active');
-          }, 50);
-        }, 500);
-      }, 1000);
-    }, 2000);
+    await this.hideLoadingOverlay();
+    this.isTransitioning = false;
   }
 
   bindEvents() {
-    document.addEventListener('DOMContentLoaded', () => {
-      const newGameButton = document.getElementById('newGameButton');
-      if (newGameButton) {
-        newGameButton.addEventListener('click', () => {
-          this.showPanel();
-        });
-      }
-    });
+    const attach = () => {
+      if (this.buttonsBound) return;
 
-    const newGameButton = document.getElementById('newGameButton');
-    if (newGameButton) {
+      const newGameButton = document.getElementById('newGameButton');
+      const backButton = document.getElementById('backButton');
+      const shuffleButton = document.getElementById('shuffleButton');
+      const gameSettingsButton = document.getElementById('gameSettingsButton');
+
+      if (!newGameButton) return;
+      this.buttonsBound = true;
+
       newGameButton.addEventListener('click', () => {
         this.showPanel();
       });
+
+      if (backButton) {
+        backButton.addEventListener('click', () => {
+          this.showConfirmModal();
+        });
+      }
+
+      if (shuffleButton) {
+        shuffleButton.addEventListener('click', () => {
+          this.shuffleAndRender();
+        });
+      }
+
+      if (gameSettingsButton) {
+        gameSettingsButton.addEventListener('click', () => {
+          if (window.settingsModal) {
+            window.settingsModal.openModal();
+          }
+        });
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', attach);
+    } else {
+      attach();
     }
   }
 

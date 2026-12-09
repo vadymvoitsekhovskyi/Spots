@@ -25,6 +25,15 @@ class VisibilityManager {
     });
   }
 
+  isGameSceneActive() {
+    const gamePanel = document.getElementById('gamePanel');
+    return Boolean(
+      gamePanel &&
+      (gamePanel.style.display === 'flex' ||
+        gamePanel.classList.contains('show'))
+    );
+  }
+
   pauseAllMedia() {
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
@@ -41,19 +50,47 @@ class VisibilityManager {
   }
 
   resumeAllMedia() {
+    if (document.hidden) return;
+
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
+    const inGame = this.isGameSceneActive();
 
-    if (backgroundMusic && backgroundMusic.dataset.wasPlaying === 'true') {
-      backgroundMusic
-        .play()
-        .catch((e) => console.log('Autoplay prevented:', e));
-      delete backgroundMusic.dataset.wasPlaying;
-    }
+    if (inGame) {
+      if (backgroundMusic) {
+        backgroundMusic.pause();
+        delete backgroundMusic.dataset.wasPlaying;
+      }
 
-    if (gameMusic && gameMusic.dataset.wasPlaying === 'true') {
-      gameMusic.play().catch((e) => console.log('Autoplay prevented:', e));
-      delete gameMusic.dataset.wasPlaying;
+      const isGamePaused =
+        window.gamePause &&
+        typeof window.gamePause.getIsPaused === 'function' &&
+        window.gamePause.getIsPaused();
+
+      if (
+        gameMusic &&
+        gameMusic.dataset.wasPlaying === 'true' &&
+        !isGamePaused
+      ) {
+        gameMusic
+          .play()
+          .catch((e) => console.log('Autoplay prevented:', e));
+      }
+      if (gameMusic) {
+        delete gameMusic.dataset.wasPlaying;
+      }
+    } else {
+      if (gameMusic) {
+        gameMusic.pause();
+        delete gameMusic.dataset.wasPlaying;
+      }
+
+      if (backgroundMusic && backgroundMusic.dataset.wasPlaying === 'true') {
+        backgroundMusic
+          .play()
+          .catch((e) => console.log('Autoplay prevented:', e));
+        delete backgroundMusic.dataset.wasPlaying;
+      }
     }
   }
 }
