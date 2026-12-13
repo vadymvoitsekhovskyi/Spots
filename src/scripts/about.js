@@ -171,7 +171,7 @@ class AboutManager {
 
         <div class="about-section about-footer">
           <p>© 2025-2026 SPOTS GAMING</p>
-          <p>designed by <strong>voitsekh</strong></p>
+          <p>designed by <strong>voitsekhovskyi</strong></p>
         </div>
       </div>
     `;
