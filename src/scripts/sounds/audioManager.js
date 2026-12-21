@@ -6,32 +6,81 @@ class VisibilityManager {
   init() {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        this.pauseAllMedia();
+        this.muteAllMedia();
       } else {
-        this.resumeAllMedia();
+        this.unmuteAllMedia();
       }
     });
 
-    window.addEventListener('blur', () => {
-      this.pauseAllMedia();
-    });
+    window.addEventListener('blur', () => this.muteAllMedia());
+    window.addEventListener('focus', () => this.unmuteAllMedia());
+    window.addEventListener('pagehide', () => this.muteAllMedia());
+    window.addEventListener('pageshow', () => this.unmuteAllMedia());
+    document.addEventListener('freeze', () => this.muteAllMedia());
+    document.addEventListener('resume', () => this.unmuteAllMedia());
 
-    window.addEventListener('focus', () => {
-      this.resumeAllMedia();
-    });
+    // Глобальний запобіжник: два треки НІКОЛИ не можуть грати одночасно
+    document.addEventListener(
+      'play',
+      (e) => {
+        const audio = e.target;
+        if (!(audio instanceof HTMLAudioElement)) return;
+        if (audio.id !== 'backgroundMusic' && audio.id !== 'gameMusic') return;
 
-    window.addEventListener('pagehide', () => {
-      this.pauseAllMedia();
-    });
+        const inGame = this.isGameSceneActive();
+        const isInactive = this.isPageInactive();
 
-    const resumeOnUserGesture = (e) => {
+        if (audio.id === 'backgroundMusic') {
+          if (inGame) {
+            audio.pause();
+            audio.muted = true;
+            return;
+          }
+          const gameMusic = document.getElementById('gameMusic');
+          if (gameMusic) {
+            gameMusic.pause();
+            gameMusic.muted = true;
+          }
+          if (isInactive) {
+            audio.muted = true;
+          }
+        }
+
+        if (audio.id === 'gameMusic') {
+          if (!inGame || this.isGameManuallyBlocked()) {
+            audio.pause();
+            audio.muted = true;
+            return;
+          }
+          const backgroundMusic = document.getElementById('backgroundMusic');
+          if (backgroundMusic) {
+            backgroundMusic.pause();
+            backgroundMusic.muted = true;
+          }
+          if (isInactive) {
+            audio.muted = true;
+          }
+        }
+      },
+      true
+    );
+
+    const unmuteOnUserGesture = (e) => {
+      if (document.hidden) return;
       if (e.target && e.target.closest('#pauseButton')) return;
-      this.resumeAllMedia();
+      this.unmuteAllMedia();
     };
 
-    document.addEventListener('pointerdown', resumeOnUserGesture, { passive: true });
-    document.addEventListener('touchstart', resumeOnUserGesture, { passive: true });
-    document.addEventListener('keydown', resumeOnUserGesture);
+    document.addEventListener('pointerdown', unmuteOnUserGesture, { passive: true });
+    document.addEventListener('touchstart', unmuteOnUserGesture, { passive: true });
+    document.addEventListener('keydown', unmuteOnUserGesture);
+  }
+
+  isPageInactive() {
+    return (
+      document.hidden ||
+      (typeof document.hasFocus === 'function' && !document.hasFocus())
+    );
   }
 
   isGameSceneActive() {
@@ -43,40 +92,29 @@ class VisibilityManager {
     );
   }
 
-  pauseAllMedia() {
+  isGameManuallyBlocked() {
+    const isPaused =
+      window.gamePause &&
+      typeof window.gamePause.getIsPaused === 'function' &&
+      window.gamePause.getIsPaused();
+    const isWon =
+      window.victoryHandler &&
+      typeof window.victoryHandler.isGameWon === 'function' &&
+      window.victoryHandler.isGameWon();
+    const isDefeat = window.gameTimer && window.gameTimer.isDefeatShowing;
+    return Boolean(isPaused || isWon || isDefeat);
+  }
+
+  muteAllMedia() {
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
 
-    if (backgroundMusic && !backgroundMusic.paused) {
-      backgroundMusic.pause();
-      backgroundMusic.dataset.wasPlaying = 'true';
-    }
-
-    if (gameMusic && !gameMusic.paused) {
-      gameMusic.pause();
-      gameMusic.dataset.wasPlaying = 'true';
-    }
+    if (backgroundMusic) backgroundMusic.muted = true;
+    if (gameMusic) gameMusic.muted = true;
   }
 
-  tryResumeAudio(audio) {
-    if (!audio || audio.dataset.wasPlaying !== 'true') return;
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          delete audio.dataset.wasPlaying;
-        })
-        .catch(() => {
-          // Залишаємо wasPlaying = 'true', щоб музика увімкнулась при першому кліку/дотику
-        });
-    } else {
-      delete audio.dataset.wasPlaying;
-    }
-  }
-
-  resumeAllMedia() {
-    if (document.hidden) return;
+  unmuteAllMedia() {
+    if (this.isPageInactive()) return;
 
     const backgroundMusic = document.getElementById('backgroundMusic');
     const gameMusic = document.getElementById('gameMusic');
@@ -85,27 +123,22 @@ class VisibilityManager {
     if (inGame) {
       if (backgroundMusic) {
         backgroundMusic.pause();
-        delete backgroundMusic.dataset.wasPlaying;
+        backgroundMusic.muted = true;
       }
-
-      const isGamePaused =
-        window.gamePause &&
-        typeof window.gamePause.getIsPaused === 'function' &&
-        window.gamePause.getIsPaused();
-
-      if (isGamePaused) {
-        if (gameMusic) delete gameMusic.dataset.wasPlaying;
-        return;
+      if (gameMusic) {
+        gameMusic.muted = false;
       }
-
-      this.tryResumeAudio(gameMusic);
     } else {
       if (gameMusic) {
         gameMusic.pause();
-        delete gameMusic.dataset.wasPlaying;
+        gameMusic.muted = true;
       }
-
-      this.tryResumeAudio(backgroundMusic);
+      // Не знімаємо mute під час 1-секундної тихої підготовки звуку в splash.js
+      if (backgroundMusic && !window.__bgMusicStartTimer) {
+        backgroundMusic.muted = false;
+      }
     }
   }
 }
+
+window.visibilityManager = new VisibilityManager();

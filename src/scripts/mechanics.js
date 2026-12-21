@@ -161,9 +161,19 @@ class GameMechanics {
     this.removeFloatingCell();
     this.floatingCell = originalCell.cloneNode(true);
     this.floatingCell.classList.add('floating');
-    this.floatingCell.classList.remove('drag-shadow');
+    this.floatingCell.classList.remove(
+      'drag-shadow',
+      'animate-in',
+      'hint-source-tile',
+      'hint-target-empty',
+      'movable'
+    );
 
     const rect = originalCell.getBoundingClientRect();
+    const width = originalCell.offsetWidth || rect.width;
+    const height = originalCell.offsetHeight || rect.height;
+    const left = rect.left + (rect.width - width) / 2;
+    const top = rect.top + (rect.height - height) / 2;
     const isMobile = window.innerWidth <= 768;
     const gridSize = window.gamePanel ? window.gamePanel.getGridSize() : 4;
 
@@ -178,10 +188,13 @@ class GameMechanics {
 
     this.floatingCell.style.cssText = `
     position: fixed !important;
-    left: ${rect.left}px;
-    top: ${rect.top}px;
-    width: ${rect.width}px;
-    height: ${rect.height}px;
+    left: ${left}px;
+    top: ${top}px;
+    width: ${width}px;
+    height: ${height}px;
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
     z-index: 1000;
     pointer-events: none;
     transition: none;

@@ -90,16 +90,39 @@ class GamePanel {
         audio.removeEventListener('error', done);
 
         if (shouldPlay) {
-          audio.currentTime = 0;
-          const isPageInactive =
-            document.hidden ||
-            (typeof document.hasFocus === 'function' && !document.hasFocus());
+          const gamePanel = document.getElementById('gamePanel');
+          const inGame = Boolean(
+            gamePanel &&
+            (gamePanel.style.display === 'flex' || gamePanel.classList.contains('show'))
+          );
+          const isWrongTrack =
+            (audio.id === 'gameMusic' && !inGame) ||
+            (audio.id === 'backgroundMusic' && inGame);
 
-          if (isPageInactive) {
-            audio.dataset.wasPlaying = 'true';
-          } else {
-            delete audio.dataset.wasPlaying;
+          if (!isWrongTrack) {
+            const other = document.getElementById(
+              audio.id === 'gameMusic' ? 'backgroundMusic' : 'gameMusic'
+            );
+            if (other) {
+              other.pause();
+              other.muted = true;
+              delete other.dataset.wasPlaying;
+            }
+
+            audio.currentTime = 0;
+            const isPageInactive =
+              document.hidden ||
+              (typeof document.hasFocus === 'function' && !document.hasFocus());
+
+            audio.muted = isPageInactive;
             audio.play().catch(() => { });
+
+            if (isPageInactive) {
+              audio.dataset.wasPlaying = 'true';
+            } else {
+              delete audio.dataset.wasPlaying;
+              audio.play().catch(() => { });
+            }
           }
         }
         resolve();
@@ -223,44 +246,67 @@ class GamePanel {
   }
 
   pauseInitialization() {
-    if (this.isInitializing) {
-      this.clearAnimationTimeouts();
+    if (!this.isInitializing) return;
 
-      const panelGrid = document.getElementById('panelGrid');
-      panelGrid.setAttribute('data-grid-size', this.gridSize);
-      const cells = panelGrid.querySelectorAll('.panel-cell:not(.animate-in)');
+    this.clearAnimationTimeouts();
 
-      this.pendingCells = Array.from(cells).map((cell) => ({
-        element: cell,
-        row: parseInt(cell.getAttribute('data-row')),
-        col: parseInt(cell.getAttribute('data-col'))
-      }));
-    }
+    const panelGrid = document.getElementById('panelGrid');
+    if (!panelGrid) return;
+
+    panelGrid.setAttribute('data-grid-size', this.gridSize);
+    const cells = panelGrid.querySelectorAll('.panel-cell:not(.animate-in)');
+
+    this.pendingCells = Array.from(cells).map((cell) => ({
+      element: cell,
+      row: parseInt(cell.getAttribute('data-row')),
+      col: parseInt(cell.getAttribute('data-col'))
+    }));
   }
 
   resumeInitialization() {
-    if (this.isInitializing && this.pendingCells && this.pendingCells.length > 0) {
-      this.pendingCells.forEach((cellData, index) => {
-        const delay = index * 100;
-        const timeoutId = setTimeout(() => {
-          if (!window.gamePause || !window.gamePause.getIsPaused()) {
-            cellData.element.classList.add('animate-in');
-          }
-        }, delay);
-        this.animationTimeouts.push(timeoutId);
-      });
+    if (!this.isInitializing) return;
 
-      const pendingCount = this.pendingCells.length;
-      this.pendingCells = [];
+    this.clearAnimationTimeouts();
 
-      const finalTimeoutId = setTimeout(() => {
-        if (window.gameMechanics && (!window.gamePause || !window.gamePause.getIsPaused())) {
-          window.gameMechanics.initializeMechanics();
-        }
-        this.isInitializing = false;
-      }, pendingCount * 100 + 500);
-      this.animationTimeouts.push(finalTimeoutId);
+    const panelGrid = document.getElementById('panelGrid');
+    if (!panelGrid) {
+      this.isInitializing = false;
+      return;
     }
+
+    const fromPending = (this.pendingCells || [])
+      .map((item) => item.element)
+      .filter((el) => el && el.isConnected && !el.classList.contains('animate-in'));
+
+    const pending =
+      fromPending.length > 0
+        ? fromPending
+        : Array.from(panelGrid.querySelectorAll('.panel-cell:not(.animate-in)'));
+
+    this.pendingCells = [];
+
+    pending.forEach((cell, index) => {
+      const delay = index * 100;
+      const timeoutId = setTimeout(() => {
+        if (!window.gamePause || !window.gamePause.getIsPaused()) {
+          cell.classList.add('animate-in');
+        }
+      }, delay);
+      this.animationTimeouts.push(timeoutId);
+    });
+
+    const finalTimeoutId = setTimeout(() => {
+      if (window.gamePause && window.gamePause.getIsPaused()) return;
+      if (window.gameMechanics) {
+        window.gameMechanics.initializeMechanics();
+      }
+      panelGrid.querySelectorAll('.panel-cell').forEach((cell) => {
+        cell.style.opacity = '1';
+        cell.classList.remove('animate-in');
+      });
+      this.isInitializing = false;
+    }, pending.length * 100 + 550);
+    this.animationTimeouts.push(finalTimeoutId);
   }
 
   showGameButtons() {
@@ -359,10 +405,11 @@ class GamePanel {
         if (window.gameMechanics) {
           window.gameMechanics.setVictoryState(false);
         }
+
+        this.showTiles();
         if (this.isInitializing) {
           this.resumeInitialization();
         }
-        this.showTiles();
       }
 
       confirmButton.removeEventListener('click', confirmHandler);
@@ -376,6 +423,7 @@ class GamePanel {
   renderPanel() {
     this.showTiles();
     this.clearAnimationTimeouts();
+    this.pendingCells = [];
     this.isInitializing = true;
 
     const panelGrid = document.getElementById('panelGrid');
@@ -425,6 +473,10 @@ class GamePanel {
       if (window.gameMechanics && (!window.gamePause || !window.gamePause.getIsPaused())) {
         window.gameMechanics.initializeMechanics();
       }
+      document.querySelectorAll('#panelGrid .panel-cell.animate-in').forEach((cell) => {
+        cell.style.opacity = '1';
+        cell.classList.remove('animate-in');
+      });
       this.isInitializing = false;
     }, totalCells * 100 + 500);
     this.animationTimeouts.push(finalTimeoutId);
@@ -446,9 +498,15 @@ class GamePanel {
       mainMenu.style.opacity = '';
       mainMenu.style.transform = '';
     }
-    if (this.backgroundVideo) {
+    if (window.mainBgVideoLoop) {
+      window.mainBgVideoLoop.stop();
+    } else if (this.backgroundVideo) {
       this.backgroundVideo.classList.remove('show');
       this.backgroundVideo.pause();
+    }
+    if (window.__bgMusicStartTimer) {
+      clearTimeout(window.__bgMusicStartTimer);
+      window.__bgMusicStartTimer = null;
     }
     if (this.backgroundMusic) {
       this.backgroundMusic.pause();
@@ -515,6 +573,7 @@ class GamePanel {
     this.isTransitioning = true;
 
     this.clearAnimationTimeouts();
+    this.pendingCells = [];
     this.isInitializing = false;
 
     const mainMenu = document.getElementById('mainMenu');
@@ -529,14 +588,20 @@ class GamePanel {
       window.gameTimer.stopTimer();
       window.gameTimer.hideTimer();
     }
+    if (window.__bgMusicStartTimer) {
+      clearTimeout(window.__bgMusicStartTimer);
+      window.__bgMusicStartTimer = null;
+    }
     if (this.gameMusic) {
       this.gameMusic.pause();
       this.gameMusic.currentTime = 0;
       delete this.gameMusic.dataset.wasPlaying;
     }
+
     if (window.fallingAnimation) {
       window.fallingAnimation.clearAll();
     }
+
     if (window.victoryHandler) {
       window.victoryHandler.gameWon = false;
     }
@@ -578,7 +643,9 @@ class GamePanel {
     }
 
     await Promise.all([
-      this.waitForVideoReady(this.backgroundVideo),
+      window.mainBgVideoLoop
+        ? window.mainBgVideoLoop.waitReady()
+        : this.waitForVideoReady(this.backgroundVideo),
       this.waitForAudioReady(this.backgroundMusic, true),
       this.waitForNextFrames(2),
       this.delay(300)

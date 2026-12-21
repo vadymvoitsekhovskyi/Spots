@@ -23,6 +23,7 @@ body.ui-tour-active .hints-dark-mirror {
 }
 
 /* Затемнюємо та опускаємо всі неактивні елементи інтерфейсу під час підказок */
+body.ui-tour-active #menuLogo,
 body.ui-tour-active #newGameButton:not(.hint-ui-spotlight),
 body.ui-tour-active #settingsButton:not(.hint-ui-spotlight),
 body.ui-tour-active #backButton:not(.hint-ui-spotlight),

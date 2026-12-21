@@ -1,7 +1,7 @@
 (function initSplashScreen() {
   function setup() {
     const splashScreen = document.getElementById('splashScreen');
-    const splashLogo = splashScreen ? splashScreen.querySelector('.splash-logo') : null;
+    const mainText = splashScreen ? splashScreen.querySelector('.main-text') : null;
     const mainMenu = document.getElementById('mainMenu');
     const settingsButton = document.getElementById('settingsButton');
     const backgroundVideo = document.getElementById('backgroundVideo');
@@ -50,18 +50,23 @@
       splashHint.classList.add('visible');
     }
 
-    if (splashLogo) {
-      splashLogo.addEventListener('animationend', (e) => {
-        if (e.animationName === 'logoAnimation') {
-          promptDelayTimer = setTimeout(showPrompt, 500);
+    if (mainText) {
+      mainText.addEventListener('animationend', (e) => {
+        if (e.animationName === 'textAppear') {
+          promptDelayTimer = setTimeout(showPrompt, 200);
         }
       });
     }
 
-    const fallbackTimer = setTimeout(showPrompt, 3600);
+    const fallbackTimer = setTimeout(showPrompt, 2600);
 
     function startMusicWithDelay(delayMs) {
       if (!backgroundMusic) return;
+
+      if (window.__bgMusicStartTimer) {
+        clearTimeout(window.__bgMusicStartTimer);
+        window.__bgMusicStartTimer = null;
+      }
 
       let shouldPlay = true;
 
@@ -74,17 +79,37 @@
             backgroundMusic.pause();
             backgroundMusic.currentTime = 0;
           }
-          backgroundMusic.muted = wasMuted;
         })
-        .catch(() => {
-          backgroundMusic.muted = wasMuted;
-        });
+        .catch(() => { });
 
-      setTimeout(() => {
+      window.__bgMusicStartTimer = setTimeout(() => {
+        window.__bgMusicStartTimer = null;
         shouldPlay = false;
-        backgroundMusic.muted = wasMuted;
+
+        const gamePanel = document.getElementById('gamePanel');
+        const inGame = Boolean(
+          gamePanel &&
+          (gamePanel.style.display === 'flex' || gamePanel.classList.contains('show'))
+        );
+        if (inGame) return;
+
         backgroundMusic.currentTime = 0;
-        backgroundMusic.play().catch(() => { });
+
+        const isInactive =
+          document.hidden ||
+          (typeof document.hasFocus === 'function' && !document.hasFocus());
+        const tourActive = window.hintsManager && window.hintsManager.isUiTourActive;
+
+        const gameMusic = document.getElementById('gameMusic');
+        if (gameMusic) {
+          gameMusic.pause();
+          gameMusic.muted = true;
+        }
+
+        backgroundMusic.muted = isInactive;
+        if (!tourActive) {
+          backgroundMusic.play().catch(() => { });
+        }
       }, delayMs);
     }
 
@@ -98,7 +123,9 @@
         window.clickSoundManager.playClickSound();
       }
 
-      if (backgroundVideo) {
+      if (window.mainBgVideoLoop) {
+        window.mainBgVideoLoop.start();
+      } else if (backgroundVideo) {
         backgroundVideo.classList.add('show');
         backgroundVideo.muted = true;
         backgroundVideo.play().catch(() => { });

@@ -3,19 +3,18 @@
     inset: 0;
     width: 100%;
     height: 100vh;
-    height: 100dvh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(16px, 3vh, 28px);
-    padding: 24px 20px;
+    gap: clamp(12px, 3svh, 28px);
+    padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
     box-sizing: border-box;
     background-color: #FFFFFF;
     color: #000000;
     line-height: 1;
-    opacity: 0;
-    animation: fadeIn 2s ease-in-out forwards;
+    opacity: 1;
     z-index: 900;
     overflow: hidden;
     touch-action: manipulation;
@@ -28,11 +27,13 @@
 
 .splash-logo {
     display: block;
-    width: clamp(165px, 46vw, 240px);
-    max-height: 30dvh;
+    flex-shrink: 0;
+    width: min(clamp(100px, 40vw, 240px), 28svh);
+    max-height: 28svh;
+    aspect-ratio: 1 / 1;
     height: auto;
     object-fit: contain;
-    animation: logoAnimation 1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 2s forwards;
+    animation: logoAnimation 1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.2s forwards;
     transform-origin: center center;
     -webkit-user-drag: none;
     pointer-events: none;
@@ -40,12 +41,14 @@
 }
 
 .main-text {
-    font-size: clamp(64px, 18vw, 130px);
+    font-size: min(clamp(40px, 16vw, 130px), 14svh);
     font-weight: bold;
     line-height: 1;
     letter-spacing: clamp(3px, 0.8vw, 6px);
     padding-left: clamp(3px, 0.8vw, 6px);
     white-space: nowrap;
+    opacity: 0;
+    animation: textAppear 0.7s ease-out 1.35s forwards;
 }
 
 .splash-text {
@@ -55,6 +58,7 @@
     justify-content: center;
     text-align: center;
     max-width: 100%;
+    flex-shrink: 0;
     pointer-events: none;
 }
 
@@ -68,23 +72,57 @@
 }
 
 .splash-hint {
-    margin-top: clamp(8px, 2.2vh, 20px);
+    margin-top: clamp(4px, 1.5svh, 16px);
+    min-height: 2.7em;
     max-width: min(90vw, 560px);
+    flex-shrink: 0;
     text-align: center;
-    font-size: clamp(16px, 2.3vw, 24px);
+    font-size: min(clamp(14px, 2.8vw, 24px), 3.4svh);
     font-weight: normal;
     letter-spacing: 1px;
     line-height: 1.35;
     color: #333333;
     opacity: 0;
-    transition: opacity 1s ease;
     will-change: opacity;
     pointer-events: none;
 }
 
 .splash-hint.visible {
-    opacity: 1;
-    animation: hintFade 2.5s ease 1s infinite;
+    animation:
+        hintAppear 0.7s ease-out forwards,
+        hintFade 2.5s ease 0.7s infinite;
+}
+
+@keyframes textAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hintAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes hintEnter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes hintFade {
@@ -101,28 +139,35 @@
 
 @keyframes logoAnimation {
     0% {
-        transform: translateY(0) rotateZ(0deg) scale(1);
+        transform: translateY(16px) rotateZ(0deg) scale(0.88);
         opacity: 0;
     }
 
-    50% {
-        transform: translateY(-22%) rotateZ(180deg) scale(1.08);
+    55% {
+        transform: translateY(-12%) rotateZ(200deg) scale(1.06);
         opacity: 1;
     }
 
-    75% {
-        transform: translateY(4%) rotateZ(360deg) scale(1.03);
-        opacity: 1;
-    }
-
-    90% {
-        transform: translateY(-2%) rotateZ(360deg) scale(1.01);
+    80% {
+        transform: translateY(2%) rotateZ(360deg) scale(1.02);
         opacity: 1;
     }
 
     100% {
         transform: translateY(0) rotateZ(360deg) scale(1);
         opacity: 1;
+    }
+}
+
+@keyframes textReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 
@@ -171,12 +216,33 @@
 
 @media screen and (max-width: 768px) {
     .splash-screen {
-        gap: clamp(14px, 2.5dvh, 22px);
+        gap: clamp(10px, 2.2svh, 20px);
         padding: 16px;
     }
 
     .splash-hint {
-        margin-top: 6px;
-        font-size: clamp(19px, 5vw, 24px);
+        margin-top: 4px;
+        font-size: min(clamp(15px, 4.4vw, 22px), 3.8svh);
+    }
+
+    .splash-logo {
+        width: min(clamp(76px, 22vw, 150px), 24svh);
+        max-height: 24svh;
+    }
+
+    .main-text {
+        font-size: clamp(36px, 13.5svh, 64px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .splash-logo,
+    .main-text {
+        animation: hintEnter 0.4s ease forwards;
+    }
+
+    .splash-hint.visible {
+        animation: hintEnter 0.4s ease forwards;
     }
 }

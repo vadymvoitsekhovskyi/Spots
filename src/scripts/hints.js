@@ -571,8 +571,17 @@ class HintsManager {
     resumeBackgroundMusicAfterHints() {
         if (this.isUiTourActive || this.isTileHintVisible) return;
 
-        // Не вмикаємо музику, якщо гра стоїть на ручній паузі або музика вимкнена в налаштуваннях
-        if (window.gamePause && window.gamePause.getIsPaused()) return;
+        if (window.gamePause && window.gamePause.getIsPaused()) {
+            this.pausedAudioElements.clear();
+            return;
+        }
+        if (
+            document.hidden ||
+            (typeof document.hasFocus === 'function' && !document.hasFocus())
+        ) {
+            this.pausedAudioElements.clear();
+            return;
+        }
         if (
             window.soundManager &&
             (window.soundManager.musicEnabled === false ||
@@ -582,8 +591,10 @@ class HintsManager {
             return;
         }
 
+        const expectedId = this.isGameScreenVisible() ? 'gameMusic' : 'backgroundMusic';
+
         this.pausedAudioElements.forEach((audio) => {
-            if (audio && audio.paused) {
+            if (audio && audio.paused && audio.id === expectedId) {
                 audio.play().catch(() => { });
             }
         });
@@ -1654,7 +1665,14 @@ class HintsManager {
             document
                 .querySelectorAll('.hint-source-tile, .hint-target-empty')
                 .forEach((cell) => {
-                    cell.classList.remove('hint-source-tile', 'hint-target-empty');
+                    if (cell.classList.contains('animate-in')) {
+                        cell.style.opacity = '1';
+                    }
+                    cell.classList.remove(
+                        'hint-source-tile',
+                        'hint-target-empty',
+                        'animate-in'
+                    );
                 });
         }
 
