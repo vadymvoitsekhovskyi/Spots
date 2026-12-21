@@ -225,11 +225,6 @@
         font-size: min(clamp(15px, 4.4vw, 22px), 3.8svh);
     }
 
-    .splash-logo {
-        width: min(clamp(76px, 22vw, 150px), 24svh);
-        max-height: 24svh;
-    }
-
     .main-text {
         font-size: clamp(36px, 13.5svh, 64px);
     }
