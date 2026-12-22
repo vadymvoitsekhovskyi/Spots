@@ -1,3 +1,203 @@
+class DefeatRainAnimation {
+  constructor() {
+    this.canvas = null;
+    this.ctx = null;
+    this.drops = [];
+    this.width = 0;
+    this.height = 0;
+    this.dpr = 1;
+    this.isMobile = false;
+    this.isAnimating = false;
+    this.rafId = null;
+    this.fadeTimer = null;
+    this.lastFrameTime = 0;
+    this.boundResize = () => this.resize();
+  }
+
+  ensureCanvas() {
+    if (this.canvas && this.canvas.isConnected) return this.canvas;
+    const existing = document.getElementById('defeatRainCanvas');
+    if (existing) {
+      this.canvas = existing;
+      this.ctx = this.canvas.getContext('2d');
+      return this.canvas;
+    }
+    if (!document.body) return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'defeat-rain-canvas';
+    canvas.id = 'defeatRainCanvas';
+    document.body.appendChild(canvas);
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    return this.canvas;
+  }
+
+  isMobileDevice() {
+    const hasMobileUA =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+      );
+    const hasCoarsePointerOnly =
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(pointer: fine)').matches;
+
+    return hasMobileUA || hasCoarsePointerOnly || window.innerWidth <= 768;
+  }
+
+  resize() {
+    if (!this.canvas || !this.ctx) return;
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  createDrops() {
+    const count = this.isMobile ? 26 : 52;
+    this.drops = new Array(count);
+
+    for (let i = 0; i < count; i++) {
+      const layer = i % 3 === 0 ? 1 : 0;
+      const len = layer === 1
+        ? (this.isMobile ? 20 + Math.random() * 14 : 24 + Math.random() * 18)
+        : (this.isMobile ? 12 + Math.random() * 10 : 14 + Math.random() * 12);
+      const speedY = layer === 1
+        ? (this.isMobile ? 430 + Math.random() * 140 : 540 + Math.random() * 180)
+        : (this.isMobile ? 320 + Math.random() * 110 : 410 + Math.random() * 140);
+
+      this.drops[i] = {
+        layer,
+        x: Math.random() * (this.width + 80),
+        y: Math.random() * this.height,
+        len,
+        speedY,
+        vx: -38,
+        vxLen: -(len * 0.08),
+      };
+    }
+  }
+
+  start() {
+    this.clearAll();
+    const canvas = this.ensureCanvas();
+    if (!canvas || !this.ctx) return;
+
+    this.isMobile = this.isMobileDevice();
+    this.resize();
+    this.createDrops();
+    this.isAnimating = true;
+
+    window.addEventListener('resize', this.boundResize);
+
+    requestAnimationFrame(() => {
+      if (this.isAnimating && this.canvas) {
+        this.canvas.classList.add('show');
+      }
+    });
+
+    this.lastFrameTime = performance.now();
+    this.rafId = requestAnimationFrame((now) => this.animate(now));
+  }
+
+  animate(now) {
+    if (!this.isAnimating || !this.ctx || this.width === 0 || this.height === 0) {
+      this.rafId = null;
+      return;
+    }
+
+    const dt = Math.max(0, Math.min((now - this.lastFrameTime) / 1000, 0.05));
+    this.lastFrameTime = now;
+
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.width, this.height);
+    ctx.lineCap = 'round';
+
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      d.x += d.vx * dt;
+      d.y += d.speedY * dt;
+
+      if (d.y > this.height + 24 || d.x < -30) {
+        d.x = Math.random() * (this.width + 80);
+        d.y = -d.len - Math.random() * 60;
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(170, 208, 248, 0.32)';
+    ctx.lineWidth = this.isMobile ? 1.2 : 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      if (d.layer !== 0) continue;
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + d.vxLen, d.y + d.len);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(210, 232, 255, 0.52)';
+    ctx.lineWidth = this.isMobile ? 1.6 : 1.9;
+    ctx.beginPath();
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      if (d.layer !== 1) continue;
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x + d.vxLen, d.y + d.len);
+    }
+    ctx.stroke();
+
+    this.rafId = requestAnimationFrame((t) => this.animate(t));
+  }
+
+  fadeOutAndStop(durationMs = 600) {
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+
+    if (!this.isAnimating && !this.rafId) {
+      this.clearAll();
+      return;
+    }
+
+    if (this.canvas) {
+      this.canvas.classList.remove('show');
+    }
+
+    this.fadeTimer = setTimeout(() => {
+      this.fadeTimer = null;
+      this.clearAll();
+    }, durationMs);
+  }
+
+  clearAll() {
+    this.isAnimating = false;
+
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+
+    window.removeEventListener('resize', this.boundResize);
+
+    if (this.canvas) {
+      this.canvas.classList.remove('show');
+    }
+    if (this.ctx) {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+    this.drops = [];
+  }
+}
+
 class GameTimer {
   constructor() {
     this.timeLeft = 300;
@@ -12,11 +212,20 @@ class GameTimer {
     this.warningSound = null;
     this.defeatOverlay = null;
     this.defeatImages = null;
+    this.defeatRain = new DefeatRainAnimation();
+    this.defeatTimeouts = [];
     this.isDefeatShowing = false;
     this.isWarningPlaying = false;
     this.warningStartTime = null;
     this.initializeTimer();
     this.initializeDefeatElements();
+  }
+
+  clearDefeatTimeouts() {
+    for (let i = 0; i < this.defeatTimeouts.length; i++) {
+      clearTimeout(this.defeatTimeouts[i]);
+    }
+    this.defeatTimeouts = [];
   }
 
   initializeTimer() {
@@ -78,8 +287,9 @@ class GameTimer {
   }
 
   formatTime(seconds) {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
+    const safeSeconds = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(safeSeconds / 60);
+    const secs = safeSeconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
@@ -101,7 +311,7 @@ class GameTimer {
     this.timerText.classList.remove('warning');
     this.timerText.textContent = this.formatTime(this.timeLeft);
     this.timerInterval = setInterval(() => {
-      this.timeLeft--;
+      this.timeLeft = Math.max(0, this.timeLeft - 1);
       this.timerText.textContent = this.formatTime(this.timeLeft);
 
       if (this.timeLeft < 30 && !this.warningPlayed) {
@@ -163,7 +373,7 @@ class GameTimer {
     }
 
     this.timerInterval = setInterval(() => {
-      this.timeLeft--;
+      this.timeLeft = Math.max(0, this.timeLeft - 1);
       this.timerText.textContent = this.formatTime(this.timeLeft);
 
       if (this.timeLeft < 30 && !this.warningPlayed) {
@@ -200,7 +410,9 @@ class GameTimer {
     }
 
     if (this.isDefeatShowing) {
-      this.hideDefeat();
+      this.hideDefeat(true);
+    } else {
+      this.defeatRain.clearAll();
     }
   }
 
@@ -231,11 +443,12 @@ class GameTimer {
     }
 
     if (this.isDefeatShowing) return;
+    this.clearDefeatTimeouts();
     this.isDefeatShowing = true;
 
     const backButton = document.getElementById('backButton');
     const shuffleButton = document.getElementById('shuffleButton');
-    const gameSettingsButton = document.getElementById('gameSettingsButton'); // Додано
+    const gameSettingsButton = document.getElementById('gameSettingsButton');
 
     if (backButton) {
       backButton.disabled = true;
@@ -247,7 +460,6 @@ class GameTimer {
       shuffleButton.style.opacity = '0.5';
       shuffleButton.style.pointerEvents = 'none';
     }
-
     if (gameSettingsButton) {
       gameSettingsButton.disabled = true;
       gameSettingsButton.style.opacity = '0.5';
@@ -270,21 +482,55 @@ class GameTimer {
     this.updateVolumeFromSoundManager();
     this.defeatSound.currentTime = 0;
     this.defeatSound.play().catch(() => { });
+    this.defeatImages.classList.remove('hide', 'show');
     this.defeatOverlay.classList.add('show');
-    setTimeout(() => {
+
+    const showContentTimer = setTimeout(() => {
       this.defeatImages.classList.add('show');
-    }, 100);
-    setTimeout(() => {
-      this.hideDefeat();
-    }, 5000);
+      this.defeatRain.start();
+    }, 250);
+    this.defeatTimeouts.push(showContentTimer);
+
+    const hideTimer = setTimeout(() => {
+      this.hideDefeat(false);
+    }, 4700);
+    this.defeatTimeouts.push(hideTimer);
   }
 
-  hideDefeat() {
-    this.defeatOverlay.classList.remove('show');
+  hideDefeat(immediate = false) {
+    this.clearDefeatTimeouts();
+
+    if (immediate) {
+      this.defeatRain.clearAll();
+      this.defeatOverlay.classList.remove('show');
+      this.defeatImages.classList.remove('show', 'hide');
+      this.isDefeatShowing = false;
+
+      const backButton = document.getElementById('backButton');
+      const shuffleButton = document.getElementById('shuffleButton');
+      if (backButton) {
+        backButton.disabled = false;
+        backButton.style.opacity = '';
+        backButton.style.pointerEvents = '';
+      }
+      if (shuffleButton) {
+        shuffleButton.disabled = false;
+        shuffleButton.style.opacity = '';
+        shuffleButton.style.pointerEvents = '';
+      }
+      return;
+    }
+
     this.defeatImages.classList.remove('show');
     this.defeatImages.classList.add('hide');
+    this.defeatRain.fadeOutAndStop(600);
 
-    setTimeout(() => {
+    const hideGlassTimer = setTimeout(() => {
+      this.defeatOverlay.classList.remove('show');
+    }, 650);
+    this.defeatTimeouts.push(hideGlassTimer);
+
+    const finishTimer = setTimeout(() => {
       this.defeatImages.classList.remove('hide');
       this.isDefeatShowing = false;
 
@@ -300,7 +546,8 @@ class GameTimer {
         shuffleButton.style.opacity = '';
         shuffleButton.style.pointerEvents = '';
       }
-    }, 1000);
+    }, 1350);
+    this.defeatTimeouts.push(finishTimer);
   }
 
   isGameRunning() {

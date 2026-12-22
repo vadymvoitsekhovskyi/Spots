@@ -5,6 +5,7 @@ class VictoryHandler {
     this.victoryImages = null;
     this.isVictoryPlaying = false;
     this.gameWon = false;
+    this.victoryTimeouts = [];
     this.initializeVictoryElements();
   }
 
@@ -32,6 +33,13 @@ class VictoryHandler {
     document.body.appendChild(this.victoryImages);
   }
 
+  clearVictoryTimeouts() {
+    for (let i = 0; i < this.victoryTimeouts.length; i++) {
+      clearTimeout(this.victoryTimeouts[i]);
+    }
+    this.victoryTimeouts = [];
+  }
+
   updateVolumeFromSoundManager() {
     if (window.soundManager && this.victorySound) {
       const sfxVolume = window.soundManager.getCurrentSfxVolume();
@@ -43,7 +51,9 @@ class VictoryHandler {
   showVictory() {
     if (this.isVictoryPlaying) return;
 
+    this.clearVictoryTimeouts();
     this.isVictoryPlaying = true;
+
     if (window.gameTimer) {
       window.gameTimer.stopTimer();
 
@@ -61,7 +71,7 @@ class VictoryHandler {
 
     const backButton = document.getElementById('backButton');
     const shuffleButton = document.getElementById('shuffleButton');
-    const gameSettingsButton = document.getElementById('gameSettingsButton'); // Додано
+    const gameSettingsButton = document.getElementById('gameSettingsButton');
 
     if (backButton) {
       backButton.disabled = true;
@@ -73,7 +83,6 @@ class VictoryHandler {
       shuffleButton.style.opacity = '0.5';
       shuffleButton.style.pointerEvents = 'none';
     }
-
     if (gameSettingsButton) {
       gameSettingsButton.disabled = true;
       gameSettingsButton.style.opacity = '0.5';
@@ -95,33 +104,72 @@ class VictoryHandler {
 
     this.updateVolumeFromSoundManager();
     this.victorySound.currentTime = 0;
-    this.victorySound.play().catch(error => {
+    this.victorySound.play().catch((error) => {
       console.log('Victory sound could not be played:', error);
     });
+
+    this.victoryImages.classList.remove('hide', 'show');
     this.victoryOverlay.classList.add('show');
 
-    setTimeout(() => {
+    const showContentTimer = setTimeout(() => {
       this.victoryImages.classList.add('show');
 
       if (window.fallingAnimation) {
         window.fallingAnimation.startAnimation();
       }
-    }, 100);
-    setTimeout(() => {
-      this.hideVictory();
-    }, 5000);
+    }, 250);
+    this.victoryTimeouts.push(showContentTimer);
+
+    const hideTimer = setTimeout(() => {
+      this.hideVictory(false);
+    }, 4700);
+    this.victoryTimeouts.push(hideTimer);
   }
 
-  hideVictory() {
-    this.victoryOverlay.classList.remove('show');
+  hideVictory(immediate = false) {
+    this.clearVictoryTimeouts();
+
+    if (immediate) {
+      if (window.fallingAnimation) {
+        window.fallingAnimation.clearAll();
+      }
+
+      this.victoryOverlay.classList.remove('show');
+      this.victoryImages.classList.remove('show', 'hide');
+      this.isVictoryPlaying = false;
+
+      const backButton = document.getElementById('backButton');
+      const shuffleButton = document.getElementById('shuffleButton');
+      if (backButton) {
+        backButton.disabled = false;
+        backButton.style.opacity = '';
+        backButton.style.pointerEvents = '';
+      }
+      if (shuffleButton) {
+        shuffleButton.disabled = false;
+        shuffleButton.style.opacity = '';
+        shuffleButton.style.pointerEvents = '';
+      }
+      return;
+    }
+
     this.victoryImages.classList.remove('show');
     this.victoryImages.classList.add('hide');
 
     if (window.fallingAnimation) {
-      window.fallingAnimation.stopCreatingItems();
+      if (typeof window.fallingAnimation.fadeOutAndStop === 'function') {
+        window.fallingAnimation.fadeOutAndStop(600);
+      } else {
+        window.fallingAnimation.stopCreatingItems();
+      }
     }
 
-    setTimeout(() => {
+    const hideGlassTimer = setTimeout(() => {
+      this.victoryOverlay.classList.remove('show');
+    }, 650);
+    this.victoryTimeouts.push(hideGlassTimer);
+
+    const finishTimer = setTimeout(() => {
       this.victoryImages.classList.remove('hide');
       this.isVictoryPlaying = false;
 
@@ -137,7 +185,8 @@ class VictoryHandler {
         shuffleButton.style.opacity = '';
         shuffleButton.style.pointerEvents = '';
       }
-    }, 1000);
+    }, 1350);
+    this.victoryTimeouts.push(finishTimer);
   }
 
   triggerVictory() {
@@ -146,10 +195,7 @@ class VictoryHandler {
 
   resetVictoryState() {
     this.gameWon = false;
-
-    if (window.fallingAnimation) {
-      window.fallingAnimation.clearAll();
-    }
+    this.hideVictory(true);
 
     if (window.gameMechanics) {
       window.gameMechanics.setVictoryState(false);
@@ -157,7 +203,7 @@ class VictoryHandler {
 
     const gameMusic = document.getElementById('gameMusic');
     if (gameMusic && gameMusic.paused) {
-      gameMusic.play().catch(error => {
+      gameMusic.play().catch((error) => {
         console.log('Game music could not be resumed:', error);
       });
 

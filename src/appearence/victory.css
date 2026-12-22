@@ -1,79 +1,121 @@
-.victory-images {
-    position: fixed;
-    bottom: -200px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1002;
-    display: flex;
-    gap: 50px;
-    opacity: 0;
-    transition: all 1s ease-in-out;
-    pointer-events: none;
-}
-
-.victory-images.show {
-    bottom: 50%;
-    transform: translateX(-50%) translateY(50%);
-    opacity: 1;
-}
-
-.victory-images.hide {
-    bottom: -200px;
-    opacity: 0;
-}
-
-.victory-image {
-    width: 100%;
-    height: auto;
-}
-
 .victory-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
+    background: rgba(8, 22, 42, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 1001;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 1s ease-in-out;
+    will-change: opacity;
+    transition: opacity 0.65s ease-in-out;
+}
+
+#defeatOverlay {
+    background: rgba(10, 14, 24, 0.64);
 }
 
 .victory-overlay.show {
     opacity: 1;
+    pointer-events: auto;
+}
+
+.victory-items-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1002;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.55s ease-out;
+    contain: layout style paint;
+}
+
+.victory-items-layer.fade-out {
+    opacity: 0;
+}
+
+.defeat-rain-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1002;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.55s ease;
+}
+
+.defeat-rain-canvas.show {
+    opacity: 1;
+}
+
+.victory-images {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(90vw, 720px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1003;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, calc(-50% + 90px)) scale(0.92);
+    will-change: transform, opacity;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.victory-images.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+.victory-images.hide {
+    transform: translate(-50%, calc(-50% + 60px)) scale(0.95);
+    opacity: 0;
+    transition: transform 0.55s ease-in, opacity 0.5s ease-in;
+}
+
+.victory-image {
+    display: block;
+    max-width: 100%;
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 .falling-item {
     position: fixed;
+    top: 0;
+    left: 0;
     pointer-events: none;
-    transform-style: preserve-3d;
-    transition: opacity 0.3s ease-out;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
     will-change: transform, opacity;
-}
-
-@keyframes snowmanHorizontalFlip {
-    0% {
-        transform: scaleX(1);
-    }
-
-    50% {
-        transform: scaleX(-1);
-    }
-}
-
-#victoryImages .first-image {
-    transform-origin: center center;
-    will-change: transform;
-}
-
-#victoryImages.show .first-image,
-#victoryImages.hide .first-image {
-    animation: snowmanHorizontalFlip 0.8s steps(1, end) infinite;
-}
-
-.falling-item.mobile-item {
-    filter: none;
-    transition: none;
     backface-visibility: hidden;
+    object-fit: contain;
+}
+
+@media screen and (max-width: 768px) {
+    .victory-overlay {
+        background: rgba(8, 22, 42, 0.64);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+    }
+
+    #defeatOverlay {
+        background: rgba(10, 14, 24, 0.7);
+    }
+
+    .victory-images {
+        width: min(92vw, 480px);
+    }
+
+    .victory-image {
+        max-height: 50vh;
+    }
 }

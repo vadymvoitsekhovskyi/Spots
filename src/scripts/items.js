@@ -1,21 +1,71 @@
 class FallingAnimation {
   constructor() {
+    this.itemUrls = [
+      'https://cdn-icons-png.flaticon.com/128/8146/8146553.png',
+      'https://cdn-icons-png.flaticon.com/128/6964/6964996.png',
+      'https://cdn-icons-png.flaticon.com/128/1791/1791312.png',
+      'https://cdn-icons-png.flaticon.com/128/6402/6402298.png',
+      'https://cdn-icons-png.flaticon.com/128/164/164659.png',
+      'https://cdn-icons-png.flaticon.com/128/4207/4207575.png',
+      'https://cdn-icons-png.flaticon.com/128/189/189136.png',
+      'https://cdn-icons-png.flaticon.com/128/1791/1791305.png',
+      'https://cdn-icons-png.flaticon.com/128/4031/4031154.png',
+      'https://cdn-icons-png.flaticon.com/128/595/595461.png',
+      'https://cdn-icons-png.flaticon.com/128/2299/2299172.png',
+      'https://cdn-icons-png.flaticon.com/128/8135/8135536.png',
+      'https://cdn-icons-png.flaticon.com/128/7628/7628194.png',
+      'https://cdn-icons-png.flaticon.com/128/16304/16304272.png'
+    ];
+
+    this.validUrls = this.itemUrls
+      .map((url) => (typeof url === 'string' ? url.trim() : ''))
+      .filter(Boolean);
+    this.failedUrls = new Set();
+    this.preloadedImages = [];
     this.fallingItems = [];
     this.animationFrame = null;
+    this.spawnInterval = null;
+    this.fadeTimer = null;
     this.isActive = false;
-    this.itemCreationInterval = null;
-    this.spawnTimeouts = [];
-    this.maxItems = 100;
-    this.preloadedImages = [];
+    this.lastFrameTime = 0;
+    this.burstIndex = 0;
+    this.layer = null;
+
+    this.ensureLayer();
     this.preloadItems();
   }
 
-  preloadItems() {
-    for (let i = 1; i <= 10; i++) {
-      const img = new Image();
-      img.src = `src/resources/items/item${i}.png`;
-      this.preloadedImages.push(img);
+  ensureLayer() {
+    if (this.layer && this.layer.isConnected) return this.layer;
+    const existing = document.getElementById('victoryItemsLayer');
+    if (existing) {
+      this.layer = existing;
+      return this.layer;
     }
+    if (!document.body) return null;
+
+    const layer = document.createElement('div');
+    layer.className = 'victory-items-layer';
+    layer.id = 'victoryItemsLayer';
+    document.body.appendChild(layer);
+    this.layer = layer;
+    return this.layer;
+  }
+
+  preloadItems() {
+    this.validUrls.forEach((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('error', () => {
+        this.failedUrls.add(url);
+      });
+      img.src = url;
+      this.preloadedImages.push(img);
+    });
+  }
+
+  getAvailableUrls() {
+    return this.validUrls.filter((url) => !this.failedUrls.has(url));
   }
 
   isMobileDevice() {
@@ -31,161 +81,155 @@ class FallingAnimation {
     return hasMobileUA || hasCoarsePointerOnly || window.innerWidth <= 768;
   }
 
-  createConfettiItem(isMobile = false, index = 0) {
-    const item = document.createElement('img');
-    const itemNumber = Math.floor(Math.random() * 10) + 1;
-    item.src = `src/resources/items/item${itemNumber}.png`;
-    item.className = isMobile ? 'falling-item mobile-item' : 'falling-item';
+  createSaluteItem(isMobile, zoneIndex) {
+    const available = this.getAvailableUrls();
+    if (available.length === 0) return null;
+
+    const layer = this.ensureLayer();
+    if (!layer) return null;
+
+    const url = available[Math.floor(Math.random() * available.length)];
+    const el = document.createElement('img');
+    el.className = 'falling-item';
+    el.alt = '';
+    el.draggable = false;
+    el.decoding = 'async';
 
     const size = isMobile
-      ? Math.random() * 32 + 24
-      : Math.random() * 100 + 10;
-    item.style.width = size + 'px';
-    item.style.height = size + 'px';
+      ? Math.random() * 14 + 26
+      : Math.random() * 20 + 34;
+    el.style.width = `${size.toFixed(0)}px`;
+    el.style.height = `${size.toFixed(0)}px`;
+    el.style.opacity = '1';
 
-    const fromLeft = isMobile ? index % 2 === 0 : Math.random() > 0.5;
-    const startX = fromLeft
-      ? isMobile
-        ? -40
-        : -50
-      : window.innerWidth + (isMobile ? 40 : 50);
-    const startY = isMobile
-      ? window.innerHeight - (Math.random() * 140 + 80)
-      : window.innerHeight - (Math.random() * 200 + 100);
+    const viewWidth = window.innerWidth;
+    const viewHeight = window.innerHeight;
 
-    const verticalSpeed = isMobile
-      ? Math.random() * 2.5 + 6.5
-      : Math.random() * 5 + 8;
+    let startCenterX;
+    let targetCenterX;
 
-    const targetX = isMobile
-      ? window.innerWidth / 2 +
-      (Math.random() - 0.5) * (window.innerWidth * 0.7)
-      : window.innerWidth / 2 + (Math.random() - 0.5) * 500;
-
-    const horizontalSpeed =
-      (targetX - startX) / (isMobile ? 135 : 100);
-
-    const rotationDirection = Math.random() > 0.5 ? 1 : -1;
-    const rotationSpeedZ = isMobile
-      ? (Math.random() * 1.4 + 0.6) * rotationDirection
-      : (Math.random() * 2 + 1) * rotationDirection;
-
-    item.style.position = 'fixed';
-    item.style.zIndex = '999';
-    item.style.pointerEvents = 'none';
-    item.style.opacity = '1';
-    item.style.willChange = 'transform, opacity';
-
-    if (isMobile) {
-      item.style.left = '0px';
-      item.style.top = '0px';
-      item.style.transform = `translate3d(${startX}px, ${startY}px, 0) rotate(0deg)`;
+    if (zoneIndex === 0) {
+      startCenterX = viewWidth * (0.16 + Math.random() * 0.14);
+      targetCenterX = viewWidth * (0.16 + Math.random() * 0.56);
+    } else if (zoneIndex === 1) {
+      startCenterX = viewWidth * (0.42 + Math.random() * 0.16);
+      targetCenterX = viewWidth * (0.12 + Math.random() * 0.76);
     } else {
-      item.style.left = startX + 'px';
-      item.style.top = startY + 'px';
+      startCenterX = viewWidth * (0.7 + Math.random() * 0.14);
+      targetCenterX = viewWidth * (0.28 + Math.random() * 0.56);
     }
 
-    document.body.appendChild(item);
+    const x = startCenterX - size / 2;
+    const y = viewHeight + size * 0.6 + Math.random() * 24;
 
-    return {
-      element: item,
-      isMobile: isMobile,
-      x: startX,
-      y: startY,
-      verticalSpeed: verticalSpeed,
-      horizontalSpeed: horizontalSpeed,
-      rotationZ: 0,
-      rotationSpeedZ: rotationSpeedZ,
-      opacity: 1,
-      fadeStartY: 50,
-      gravity: isMobile ? 0.11 : 0.15,
+    const gravity = Math.max(580, Math.min(viewHeight * 1.05, 1150));
+    const rise = viewHeight * (0.5 + Math.random() * 0.35) + size * 0.6;
+    const vy = -Math.sqrt(2 * gravity * rise);
+
+    const flightTime = (2 * Math.abs(vy)) / gravity;
+    const vx = (targetCenterX - startCenterX) / flightTime;
+
+    const rotation = Math.random() * 360;
+    const rotationSpeed =
+      (65 + Math.random() * 115) * (vx >= 0 ? 1 : -1);
+
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rotation.toFixed(1)}deg)`;
+
+    const itemData = {
+      element: el,
+      x,
+      y,
+      vx,
+      vy,
+      gravity,
+      size,
+      rotation,
+      rotationSpeed,
+      age: 0,
+      failed: false,
     };
+
+    el.addEventListener('error', () => {
+      itemData.failed = true;
+      this.failedUrls.add(url);
+    });
+
+    el.src = url;
+    layer.appendChild(el);
+    return itemData;
+  }
+
+  launchVolley(count, maxItems, isMobile) {
+    for (let i = 0; i < count; i++) {
+      if (this.fallingItems.length >= maxItems) break;
+      const zone = this.burstIndex % 3;
+      this.burstIndex++;
+      const item = this.createSaluteItem(isMobile, zone);
+      if (item) {
+        this.fallingItems.push(item);
+      }
+    }
   }
 
   startAnimation() {
-    if (this.isActive) return;
+    this.clearAll();
 
-    this.isActive = true;
-    const isMobile = this.isMobileDevice();
+    if (this.getAvailableUrls().length === 0) return;
 
-    if (isMobile) {
-      const mobileTotalItems = 20;
-      for (let i = 0; i < mobileTotalItems; i++) {
-        const timeoutId = setTimeout(() => {
-          if (this.isActive) {
-            this.fallingItems.push(this.createConfettiItem(true, i));
-          }
-        }, i * 110);
-        this.spawnTimeouts.push(timeoutId);
-      }
-    } else {
-      for (let i = 0; i < 40; i++) {
-        const timeoutId = setTimeout(() => {
-          if (this.isActive && this.fallingItems.length < this.maxItems) {
-            this.fallingItems.push(this.createConfettiItem(false, i));
-          }
-        }, i * 50);
-        this.spawnTimeouts.push(timeoutId);
-      }
-
-      this.itemCreationInterval = setInterval(() => {
-        if (this.isActive && this.fallingItems.length < this.maxItems) {
-          const count = Math.min(3, this.maxItems - this.fallingItems.length);
-          for (let i = 0; i < count; i++) {
-            this.fallingItems.push(this.createConfettiItem(false, i));
-          }
-        }
-      }, 200);
+    const layer = this.ensureLayer();
+    if (layer) {
+      layer.classList.remove('fade-out');
     }
 
-    this.animate();
+    this.isActive = true;
+    this.burstIndex = 0;
+
+    const isMobile = this.isMobileDevice();
+    const maxItems = isMobile ? 16 : 32;
+    const initialBurst = isMobile ? 3 : 4;
+    const volleySize = isMobile ? 1 : 2;
+    const spawnEveryMs = isMobile ? 550 : 450;
+
+    this.launchVolley(initialBurst, maxItems, isMobile);
+
+    this.spawnInterval = setInterval(() => {
+      if (!this.isActive || this.fallingItems.length >= maxItems) return;
+      this.launchVolley(volleySize, maxItems, isMobile);
+    }, spawnEveryMs);
+
+    this.lastFrameTime = performance.now();
+    this.animationFrame = requestAnimationFrame((now) => this.animate(now));
   }
 
-  animate() {
-    const updates = [];
-    const bottomBoundary = window.innerHeight + 90;
+  animate(now) {
+    const dt = Math.max(0, Math.min((now - this.lastFrameTime) / 1000, 0.05));
+    this.lastFrameTime = now;
+
+    const viewWidth = window.innerWidth;
+    const viewHeight = window.innerHeight;
 
     for (let i = this.fallingItems.length - 1; i >= 0; i--) {
       const item = this.fallingItems[i];
+      item.age += dt;
+      item.vy += item.gravity * dt;
+      item.x += item.vx * dt;
+      item.y += item.vy * dt;
+      item.rotation += item.rotationSpeed * dt;
 
-      item.y -= item.verticalSpeed;
-      item.x += item.horizontalSpeed;
-      item.verticalSpeed -= item.gravity;
-      item.rotationZ += item.rotationSpeedZ;
+      const fellOut = item.vy > 0 && item.y > viewHeight + item.size + 30;
+      const outSide = item.x < -item.size - 80 || item.x > viewWidth + 80;
 
-      if (item.y < item.fadeStartY) {
-        const fadeDistance = 50;
-        const distanceIntoFade = item.fadeStartY - item.y;
-        const fadeProgress = Math.min(distanceIntoFade / fadeDistance, 1);
-        item.opacity = 1 - fadeProgress;
-      }
-
-      const fellBelowScreen =
-        item.isMobile && item.verticalSpeed < 0 && item.y > bottomBoundary;
-
-      if (item.opacity <= 0 || item.y < -100 || fellBelowScreen) {
+      if (item.failed || fellOut || outSide || item.age > 5) {
         item.element.remove();
         this.fallingItems.splice(i, 1);
         continue;
       }
 
-      updates.push(item);
+      item.element.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) rotate(${item.rotation.toFixed(1)}deg)`;
     }
 
-    updates.forEach((item) => {
-      if (item.isMobile) {
-        item.element.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) rotate(${item.rotationZ.toFixed(1)}deg)`;
-        item.element.style.opacity = item.opacity;
-      } else {
-        item.element.style.transform = `rotate(${item.rotationZ}deg)`;
-        item.element.style.left = item.x + 'px';
-        item.element.style.top = item.y + 'px';
-        item.element.style.opacity = item.opacity;
-      }
-    });
-
     if (this.isActive || this.fallingItems.length > 0) {
-      this.animationFrame = requestAnimationFrame(() => this.animate());
+      this.animationFrame = requestAnimationFrame((t) => this.animate(t));
     } else {
       this.animationFrame = null;
     }
@@ -194,29 +238,60 @@ class FallingAnimation {
   stopCreatingItems() {
     this.isActive = false;
 
-    this.spawnTimeouts.forEach((timeoutId) => clearTimeout(timeoutId));
-    this.spawnTimeouts = [];
-
-    if (this.itemCreationInterval) {
-      clearInterval(this.itemCreationInterval);
-      this.itemCreationInterval = null;
+    if (this.spawnInterval) {
+      clearInterval(this.spawnInterval);
+      this.spawnInterval = null;
     }
+  }
+
+  fadeOutAndStop(durationMs = 600) {
+    this.stopCreatingItems();
+
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+
+    if (this.fallingItems.length === 0) {
+      this.clearAll();
+      return;
+    }
+
+    if (this.layer) {
+      this.layer.classList.add('fade-out');
+    }
+
+    this.fadeTimer = setTimeout(() => {
+      this.fadeTimer = null;
+      this.clearAll();
+    }, durationMs);
   }
 
   clearAll() {
     this.stopCreatingItems();
+
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = null;
+    }
 
     if (this.animationFrame) {
       cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
     }
 
-    this.fallingItems.forEach((item) => {
+    for (let i = 0; i < this.fallingItems.length; i++) {
+      const item = this.fallingItems[i];
       if (item.element && item.element.parentNode) {
         item.element.remove();
       }
-    });
+    }
     this.fallingItems = [];
+
+    if (this.layer) {
+      this.layer.classList.remove('fade-out');
+      this.layer.textContent = '';
+    }
   }
 
   isAnimating() {

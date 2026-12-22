@@ -55,28 +55,6 @@
     animation: smoothAppear 0.5s ease-out forwards;
 }
 
-@media screen and (max-width: 768px) {
-    .panel-cell {
-        font-size: 36px;
-    }
-
-    .panel-cell:not(.empty) {
-        border: 5px solid #333333;
-    }
-
-    .panel-cell.blocked::after {
-        font-size: 60px;
-    }
-
-    .panel-cell.empty.drop-target {
-        border: 5px solid #4CAF50 !important;
-    }
-
-    .panel-cell.empty {
-        border: 3px dashed rgba(255, 255, 255, 0.3);
-    }
-}
-
 .panel-cell.drag-shadow,
 .panel-cell.empty.drag-shadow {
     background: linear-gradient(145deg, rgba(33, 146, 243, 0.5), rgba(33, 146, 243, 0.5), rgba(120, 197, 253, 0.5), rgba(203, 229, 255, 0.5)) !important;
@@ -91,7 +69,6 @@
     pointer-events: none !important;
     transform-origin: center !important;
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5) !important;
-
 }
 
 .panel-cell.blocked {
@@ -175,4 +152,26 @@
     pointer-events: none !important;
     animation: none !important;
     transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
+
+@media screen and (max-width: 768px) {
+    .panel-cell {
+        font-size: 36px;
+    }
+
+    .panel-cell:not(.empty) {
+        border: 5px solid #333333;
+    }
+
+    .panel-cell.blocked::after {
+        font-size: 60px;
+    }
+
+    .panel-cell.empty.drop-target {
+        border: 5px solid #4CAF50 !important;
+    }
+
+    .panel-cell.empty {
+        border: 3px dashed rgba(255, 255, 255, 0.3);
+    }
 }

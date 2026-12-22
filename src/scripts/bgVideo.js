@@ -12,7 +12,6 @@ class SeamlessVideoLoop {
         this.isCrossfading = false;
         this.rafId = null;
         this.swapTimer = null;
-
         this.initVideos();
         this.bindVisibility();
     }
@@ -28,7 +27,6 @@ class SeamlessVideoLoop {
             video.style.opacity = index === 0 ? '1' : '0';
             video.style.zIndex = index === 0 ? '1' : '2';
 
-            // Підстраховка, якщо вкладка була згорнута рівно в кінці ролика
             video.addEventListener('ended', () => {
                 if (this.isRunning && video === this.getActiveVideo() && !this.isCrossfading) {
                     this.triggerCrossfade(true);

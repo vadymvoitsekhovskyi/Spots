@@ -1,4 +1,3 @@
-/* Темне дзеркало поверх екрана */
 .hints-dark-mirror {
     position: fixed;
     inset: 0;
@@ -17,12 +16,10 @@
     opacity: 1;
 }
 
-/* Під час покрокового огляду інтерфейсу блокуємо кліки по фону */
 body.ui-tour-active .hints-dark-mirror {
     pointer-events: auto;
 }
 
-/* Затемнюємо та опускаємо всі неактивні елементи інтерфейсу під час підказок */
 body.ui-tour-active #menuLogo,
 body.ui-tour-active #newGameButton:not(.hint-ui-spotlight),
 body.ui-tour-active #settingsButton:not(.hint-ui-spotlight),
@@ -39,7 +36,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     transition: filter 0.35s ease !important;
 }
 
-/* Підняття активного елемента керування поверх темного дзеркала */
 .hint-ui-spotlight {
     z-index: 99993 !important;
     filter: brightness(1.15) !important;
@@ -53,7 +49,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     border-radius: 200px !important;
 }
 
-/* Плавно літаюча мультяшна синя рамка навколо активного елемента */
 .hint-spotlight-ring {
     position: fixed;
     z-index: 99995;
@@ -97,7 +92,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     }
 }
 
-/* Контейнер шару підказок (строго поверх усіх кнопок гри) */
 .hints-overlay-layer {
     position: fixed;
     inset: 0;
@@ -111,7 +105,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     opacity: 1;
 }
 
-/* Інтерактивна картка покрокового гіда */
 .hint-tour-card {
     position: fixed;
     width: min(370px, calc(100vw - 24px));
@@ -283,8 +276,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* ================= ПІДКАЗКИ ФІШОК ТА КНОПКА ПІДКАЗКИ ================= */
-
 .tile-hint-overlay-layer {
     position: fixed;
     inset: 0;
@@ -302,8 +293,8 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     position: fixed;
     bottom: 20px;
     right: 235px;
-    width: 70px;
-    height: 70px;
+    width: 60px;
+    height: 60px;
     background-color: transparent;
     border: none;
     padding: 0;
@@ -329,12 +320,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
 .tile-hint-button.no-timer {
     bottom: 20px;
     right: 20px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .tile-hint-button:hover:not(:disabled) {
-        transform: scaleX(1.1);
-    }
 }
 
 .tile-hint-button:active:not(:disabled) {
@@ -551,8 +536,6 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     border-top: 1px solid rgba(203, 229, 255, 0.35);
 }
 
-/* ================= ВКЛАДКА В НАЛАШТУВАННЯХ ================= */
-
 .hints-tab {
     width: 100%;
     height: 60px;
@@ -674,5 +657,11 @@ body.ui-tour-active #panelGrid:not(.hint-ui-spotlight) {
     .hints-replay-button {
         font-size: 18px;
         height: 48px;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tile-hint-button:hover:not(:disabled) {
+        transform: scaleX(1.1);
     }
 }

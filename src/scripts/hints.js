@@ -511,8 +511,6 @@ class HintsManager {
         }
     }
 
-    /* ================= КЕРУВАННЯ ФОНОВОЮ МУЗИКОЮ ОБОХ ЕКРАНІВ ================= */
-
     isBackgroundMusicElement(audio) {
         if (!audio || !(audio instanceof HTMLAudioElement)) return false;
         if (audio.loop) return true;
@@ -535,7 +533,6 @@ class HintsManager {
     }
 
     bindMusicInterceptor() {
-        // Якщо фонова музика намагається запуститися під час активних підказок — одразу ставимо на паузу
         document.addEventListener(
             'play',
             (e) => {
@@ -601,13 +598,10 @@ class HintsManager {
         this.pausedAudioElements.clear();
     }
 
-    /* ================= ПІДНЯТТЯ СТЕКУ НАКЛАДАННЯ ДЛЯ АКТИВНОЇ ІКОНКИ ================= */
-
     elevateTargetElement(targetEl) {
         this.restoreElevatedElements();
         if (!targetEl) return;
 
-        // Піднімаємо сам елемент і всі його батьківські контейнери, щоб обійти нижчі stacking contexts
         let current = targetEl;
         while (current && current !== document.body && current !== document.documentElement) {
             const computed = window.getComputedStyle(current);
@@ -842,8 +836,6 @@ class HintsManager {
         }
     }
 
-    /* ================= АВТОПІДКЛЮЧЕННЯ ДО ІСНУЮЧИХ МЕНЕДЖЕРІВ ================= */
-
     ensureGridSolvable(panel) {
         if (!panel || !panel.grid || !panel.grid.length) return;
         const size = panel.gridSize || panel.grid.length;
@@ -1052,8 +1044,6 @@ class HintsManager {
         return this.isPanelOpen;
     }
 
-    /* ================= ВІДСТЕЖЕННЯ ЕКРАНІВ ТА АКТИВНОСТІ ================= */
-
     observeScreenTransitions() {
         const mainMenu = document.getElementById('mainMenu');
         const gamePanel = document.getElementById('gamePanel');
@@ -1200,8 +1190,6 @@ class HintsManager {
         return splashHidden && mainMenu && mainMenu.style.display === 'flex';
     }
 
-    /* ================= ПОСЛІДОВНИЙ ІНТЕРАКТИВНИЙ ГІД ПО ЕЛЕМЕНТАХ ================= */
-
     buildStepsForCurrentScreen() {
         const steps = [];
 
@@ -1331,7 +1319,6 @@ class HintsManager {
             this.saveSettings();
         }
 
-        // Ставимо таймер та фонову музику на паузу на час перегляду гіда
         this.wasGamePausedBeforeTour =
             window.gamePause && window.gamePause.getIsPaused();
         if (
@@ -1546,8 +1533,6 @@ class HintsManager {
         this.resetInactivityTimer();
     }
 
-    /* ================= ПІДКАЗКИ ПО ФІШКАХ (ПРИ БЕЗДІЯЛЬНОСТІ ТА ПО КНОПЦІ) ================= */
-
     canTriggerTileHintNow(force = false) {
         if (!force && !this.tileHintsEnabled) return false;
         if (this.isUiTourActive) return false;
@@ -1577,7 +1562,6 @@ class HintsManager {
             this.inactivityTimer = null;
         }
 
-        // Якщо фішки ще анімовано з'являються — перезапускаємо перевірку одразу після їх появи
         if (window.gamePanel && window.gamePanel.isInitializing && this.isGameScreenVisible()) {
             this.inactivityTimer = setTimeout(() => {
                 this.resetInactivityTimer();

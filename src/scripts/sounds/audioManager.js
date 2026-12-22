@@ -19,7 +19,6 @@ class VisibilityManager {
     document.addEventListener('freeze', () => this.muteAllMedia());
     document.addEventListener('resume', () => this.unmuteAllMedia());
 
-    // Глобальний запобіжник: два треки НІКОЛИ не можуть грати одночасно
     document.addEventListener(
       'play',
       (e) => {
@@ -133,7 +132,7 @@ class VisibilityManager {
         gameMusic.pause();
         gameMusic.muted = true;
       }
-      // Не знімаємо mute під час 1-секундної тихої підготовки звуку в splash.js
+
       if (backgroundMusic && !window.__bgMusicStartTimer) {
         backgroundMusic.muted = false;
       }
